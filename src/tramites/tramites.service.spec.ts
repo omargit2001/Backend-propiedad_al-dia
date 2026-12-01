@@ -58,7 +58,6 @@ describe("TramitesService", () => {
         pasos: [],
         oficinaIds: [2],
       },
-      7,
     );
 
     expect(prismaMock.tramite.update).toHaveBeenCalledWith(
@@ -167,7 +166,6 @@ describe("TramitesService", () => {
           requisitosCumplidosIds: [12],
           fechaInicio: "2026-11-12",
         },
-        7,
       ),
     ).resolves.toEqual({
       aptoParaIniciar: false,

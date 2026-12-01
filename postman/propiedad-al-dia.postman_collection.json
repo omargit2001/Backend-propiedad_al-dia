@@ -130,7 +130,7 @@
           "name": "Buscar trámites por texto",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/tramites?q=herencia"
+            "url": "{{baseUrl}}/tramites?search=herencia"
           }
         },
         {
@@ -200,7 +200,7 @@
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"codigo\": 1,\n  \"titulo\": \"Corrección de datos de identidad - Ley 247\",\n  \"institucionResponsable\": \"Registro Público de Derechos Reales\",\n  \"finalidad\": \"Corregir los datos de identidad del titular.\",\n  \"plazoEntregaDias\": 5,\n  \"modalidad\": \"Presencial\",\n  \"baseLegal\": \"Ley N.º 247\",\n  \"requisitos\": [],\n  \"pasos\": [],\n  \"oficinaIds\": [1]\n}",
+              "raw": "{\n  \"codigo\": 1,\n  \"titulo\": \"Corrección de datos de identidad - Ley 247\",\n  \"institucionId\": 1,\n  \"finalidad\": \"Corregir los datos de identidad del titular.\",\n  \"plazoEntregaDias\": 5,\n  \"modalidad\": \"PRESENCIAL\",\n  \"baseLegal\": \"Ley N.º 247\",\n  \"requisitos\": [],\n  \"pasos\": [],\n  \"oficinaIds\": [1]\n}",
               "options": { "raw": { "language": "json" } }
             },
             "url": "{{baseUrl}}/tramites/1"

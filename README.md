@@ -13,9 +13,10 @@ El catálogo, las oficinas, las cuentas y los trámites de compraventa se almace
 
 ## Instalación y configuración local
 
-Instala las dependencias y crea manualmente el archivo `.env` en la raíz del proyecto (no se incluye un `.env.example`):
+Copia el archivo de ejemplo y completa los valores reales:
 
 ```bash
+cp .env.example .env
 npm install
 ```
 
@@ -36,17 +37,33 @@ SEED_ADMIN_PASSWORD="reemplazar-por-una-clave-segura"
 
 Genera un secreto JWT criptográficamente aleatorio de al menos 32 caracteres y guárdalo solo en `.env`. No uses valores de ejemplo en una instancia real ni publiques secretos. `.env` está excluido de Git.
 
-### Iniciar PostgreSQL y preparar la base
+### Opción A — Todo con Docker (recomendada)
 
 ```bash
-docker compose up -d
+cp .env.example .env   # completa JWT_SECRET, SEED_ADMIN_EMAIL y SEED_ADMIN_PASSWORD
+docker compose up -d --build
+docker compose run --rm seed
+```
+
+`compose.yaml` define:
+
+- `db`: `postgres:17-alpine` en el puerto host `5436`, con volumen persistente y healthcheck.
+- `migrate`: aplica `prisma migrate deploy` y termina; la API espera a que finalice.
+- `app`: API compilada con imagen multi-stage y usuario no-root, en `http://localhost:3001`.
+- `seed` (perfil `tools`): carga catálogos, roles y el usuario administrador.
+
+Atajos: `npm run docker:up`, `npm run docker:seed`, `npm run docker:logs` y `npm run docker:down`.
+
+### Opción B — Solo la base en Docker y la API en local
+
+```bash
+docker compose up -d db
 npm run prisma:validate
 npm run prisma:generate
 npm run db:migrate
 npm run db:seed
+npm run start:dev
 ```
-
-`compose.yaml` inicia `postgres:17-alpine`, publica el puerto `5436` del host, usa el contenedor `propiedad_al_dia_db` y conserva los datos en un volumen Docker.
 
 - `npm run db:migrate`: aplica migraciones en modo de desarrollo.
 - `npm run db:deploy`: aplica migraciones existentes en despliegues.
@@ -94,7 +111,7 @@ curl -X POST http://localhost:3001/api/v1/auth/registro \
   -d '{"email":"persona@example.com","password":"UnaClaveSegura123"}'
 ```
 
-La respuesta de registro no contiene el hash de la contraseña. El email se normaliza a minúsculas y sin espacios externos; una cuenta duplicada produce `409`. Las contraseñas deben tener entre 12 y 72 caracteres. El hash nuevo se genera mediante Argon2id; los hashes bcrypt y scrypt heredados se verifican y actualizan al iniciar sesión. Los errores de login son genéricos (`401`).
+La respuesta de registro no contiene el hash de la contraseña. El email se normaliza a minúsculas y sin espacios externos; una cuenta duplicada produce `409`. Las contraseñas deben tener entre 8 y 72 caracteres. El hash nuevo se genera mediante Argon2id; los hashes bcrypt y scrypt heredados se verifican y actualizan al iniciar sesión. Los errores de login son genéricos (`401`).
 
 Login:
 
@@ -105,6 +122,23 @@ curl -X POST http://localhost:3001/api/v1/auth/login \
 ```
 
 Envía el token obtenido en `Authorization: Bearer <token>` al llamar endpoints de trámites. Los JWT expiran en una hora y usan el emisor `padia-api-tramites` y la audiencia `padia-client`.
+
+### Usuarios de prueba
+
+El seed crea solo la cuenta administradora definida en `SEED_ADMIN_EMAIL`. Para la defensa puedes crear cuentas con otros roles:
+
+```bash
+# 1. Registrar un ciudadano (queda con rol CIUDADANO)
+curl -X POST http://localhost:3001/api/v1/auth/registro \
+  -H 'Content-Type: application/json' \
+  -d '{"email":"ciudadano@example.com","password":"Ciudadano123!"}'
+
+# 2. Con el token del ADMIN, asignar el rol PROFESIONAL al usuario creado
+curl -X PATCH http://localhost:3001/api/v1/usuarios/<ID>/roles \
+  -H "Authorization: Bearer $ADMIN_TOKEN" \
+  -H 'Content-Type: application/json' \
+  -d '{"codigos":["PROFESIONAL"]}'
+```
 
 ## Catálogo de trámites y compraventas
 
@@ -166,11 +200,11 @@ El seed carga o actualiza esta ficha oficial:
 | -------------- | ------------------------------------------ |
 | `1`            | Corrección de datos de identidad (Ley 247) |
 
-Está asociada a `CHQ-SUCRE-CENTRAL`, Oficina Central de Sucre, en Av. Venezuela esq. Ladislao Cabrera (edificio TDJ), municipio de Sucre, departamento de Chuquisaca. La ficha incluye seis requisitos, cinco pasos y dos documentos entregables.
+Está asociada a `CHQ-SUCRE-CENTRAL`, Oficina Central de Sucre, en Av. Venezuela esq. Ladislao Cabrera (edificio TDJ), municipio de Sucre, departamento de Chuquisaca. La ficha incluye cinco requisitos, cinco pasos y dos documentos entregables.
 
 El seed crea o actualiza la cuenta indicada por `SEED_ADMIN_EMAIL` y `SEED_ADMIN_PASSWORD`, le asigna el rol `ADMIN` y la ficha. La contraseña se almacena con Argon2id. Al volver a ejecutar el seed, también se actualiza la contraseña de esa cuenta con el valor configurado en `.env`.
 
-> **Importante:** `npm run db:seed` no limpia el catálogo completo: actualiza la ficha con código oficial `1`, sus requisitos, pasos y oficina asociada, y desactiva las oficinas antiguas `LPZ-CENTRAL`, `CBB-CENTRAL`, `SCZ-CENTRAL` y `CHQ-SUCRE-MODULO`.
+> **Importante:** `npm run db:seed` no limpia el catálogo completo: actualiza la ficha con código oficial `1`, sus requisitos, pasos y oficina asociada, sin eliminar otras fichas ni oficinas existentes.
 
 ## Direcciones y módulos relacionados
 
@@ -186,7 +220,9 @@ GET /api/v1/direcciones/CHQ-SUCRE-CENTRAL/ruta-gps?origenLatitud=-19.0333&origen
 
 `modo` es opcional y acepta `driving` o `foot` (por defecto, `driving`). La respuesta incluye distancia, duración, geometría GeoJSON, pasos de navegación y un enlace de Google Maps. Si OSRM no está disponible o no puede calcular esa ruta, la API devuelve la distancia Haversine, `duracionSegundos: null`, geometría nula y el enlace directo a Google Maps.
 
-El módulo de observaciones valida que el trámite asociado exista, pero las observaciones siguen almacenándose en memoria. Los módulos de usuarios de perfil, tareas y eventos también conservan almacenamiento en memoria; son independientes de las cuentas de autenticación de `auth`.
+El módulo de observaciones valida que el trámite asociado exista, pero las observaciones siguen almacenándose en memoria. Los módulos de tareas y eventos también conservan almacenamiento en memoria y se pierden al reiniciar la API.
+
+El módulo `/api/v1/usuarios` está **a medio migrar**: `GET /api/v1/usuarios` y `PATCH /api/v1/usuarios/:id/roles` usan PostgreSQL, mientras que `GET/POST/PUT/PATCH/DELETE /api/v1/usuarios/:id` operan sobre un arreglo en memoria.
 
 Todas las rutas de `/api/v1/usuarios` requieren JWT y rol `ADMIN`, incluida la consulta, creación, modificación y eliminación de usuarios. El registro público se realiza mediante `POST /api/v1/auth/registro`. Las rutas de `direcciones`, `observaciones`, `tareas`, `eventos` y `ubicaciones` requieren JWT; Swagger muestra el candado para estas operaciones. Revisa Swagger para el contrato vigente de cada recurso.
 
@@ -211,7 +247,7 @@ El flujo es `VENTANILLA_INFORMACIONES` → `INSCRIPCION_RAPIDA` → `PRE_IMPRESI
 
 ## Roles, permisos y auditoría
 
-El seed crea o actualiza los roles `ADMIN`, `PROFESIONAL` y `CIUDADANO`. Las fichas del catálogo usan permisos `tramites:*`, y sus escrituras también exigen rol `ADMIN`. Las operaciones personales de compraventa usan permisos separados `compraventas:*`; `CIUDADANO` y `PROFESIONAL` pueden iniciar y gestionar sus propios trámites, pero no eliminarlos. Las cuentas registradas reciben `CIUDADANO`. Solo `ADMIN` recibe permisos de administración y eliminación.
+El seed crea o actualiza los roles `ADMIN`, `PROFESIONAL` y `CIUDADANO`. Las escrituras del catálogo exigen rol `ADMIN`. Los permisos `tramites:*` están definidos en el seed, pero las rutas actuales no los evalúan. Las operaciones personales de compraventa usan permisos separados `compraventas:*`; `CIUDADANO` y `PROFESIONAL` pueden iniciar y gestionar sus propios trámites, pero no eliminarlos. Las cuentas registradas reciben `CIUDADANO`. Solo `ADMIN` recibe permisos de administración y eliminación.
 
 | Método  | Ruta                         | Acceso            | Descripción                                         |
 | ------- | ---------------------------- | ----------------- | --------------------------------------------------- |
@@ -235,13 +271,11 @@ El borrado de trámites, trámites de compraventa, direcciones y cuentas persist
 
 En un `PUT` de trámite también se reemplazan sus listas anidadas de requisitos, pasos y oficinas. En un `PATCH`, las relaciones solo se modifican si se envían en el cuerpo.
 
-## Postman
+## Postman y Swagger
 
-Los endpoints de compraventa y administración de roles también requieren un JWT Bearer; puedes probarlos y consultar sus DTOs en Swagger.
+**Swagger es la fuente de verdad del contrato**: `http://localhost:3001/api/v1/docs`. Allí están todos los DTOs, códigos de respuesta y el esquema Bearer.
 
-Importa [`postman/propiedad-al-dia.postman_collection.json`](./postman/propiedad-al-dia.postman_collection.json). Su variable `baseUrl` usa `http://localhost:3001/api/v1`; cámbiala si modificas `PORT`.
-
-Para las solicitudes de `/tramites`, obtén un token mediante `/auth/login` y configúralo como Bearer Token en Postman. La colección contiene ejemplos de las operaciones CRUD de recursos; las rutas avanzadas del catálogo y los esquemas JWT se documentan en Swagger.
+La colección [`postman/propiedad-al-dia.postman_collection.json`](./postman/propiedad-al-dia.postman_collection.json) se mantiene como ejemplo de las operaciones CRUD; su variable `baseUrl` usa `http://localhost:3001/api/v1`. Para las solicitudes protegidas, obtén un token con `/auth/login` y configúralo como Bearer Token.
 
 ## Verificación
 
