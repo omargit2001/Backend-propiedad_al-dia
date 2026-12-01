@@ -91,8 +91,11 @@ Con los valores predeterminados:
 
 - API: `http://localhost:3001/api/v1`
 - Swagger: `http://localhost:3001/api/v1/docs`
+- Salud: `http://localhost:3001/api/v1/health` (comprueba también la conexión a PostgreSQL)
 
 Swagger documenta los endpoints, DTOs y autenticación Bearer. La validación global transforma los tipos, permite solo propiedades declaradas por los DTOs y rechaza campos no permitidos.
+
+La API aplica `helmet` (cabeceras de seguridad), CORS y un límite de peticiones de 100 por minuto y IP. `/auth/login` y `/auth/registro` tienen un límite más estricto de 10 peticiones por minuto e IP; al superarlo responden `429`.
 
 ## Autenticación y cuentas
 
@@ -208,7 +211,9 @@ El seed crea o actualiza la cuenta indicada por `SEED_ADMIN_EMAIL` y `SEED_ADMIN
 
 ## Direcciones y módulos relacionados
 
-`/api/v1/direcciones` administra direcciones personales guardadas en PostgreSQL. Admite filtrar por `usuarioId`; cada dirección requiere `municipioId` de una ubicación de tipo `MUNICIPIO` y devuelve la jerarquía municipio, provincia y departamento. Las direcciones no se relacionan directamente con trámites; estos se vinculan con el catálogo `Oficina`.
+`/api/v1/direcciones` administra direcciones personales guardadas en PostgreSQL. Cada dirección requiere `municipioId` de una ubicación de tipo `MUNICIPIO` y devuelve la jerarquía municipio, provincia y departamento. Las direcciones no se relacionan directamente con trámites; estos se vinculan con el catálogo `Oficina`.
+
+**Control de propiedad:** un usuario autenticado solo puede leer, editar o borrar sus propias direcciones; intentar acceder a una ajena devuelve `404`. El rol `ADMIN` puede consultar y administrar todas. El filtro `usuarioId` solo se aplica a administradores; para el resto, el listado se limita a sus direcciones.
 
 `GET /api/v1/ubicaciones` lista los departamentos. Envía `padreId` para obtener los hijos de una ubicación y recorrer la jerarquía de departamentos, provincias y municipios.
 
@@ -262,14 +267,14 @@ Los permisos se asocian a los roles mediante la relación explícita `RolPermiso
 
 Todas las rutas de `/api/v1/instituciones` requieren un JWT. Los usuarios autenticados pueden consultar `GET /api/v1/instituciones`; crear una institución con `POST` o eliminarla con `DELETE /api/v1/instituciones/:id` requiere rol `ADMIN`. No se permite eliminar una institución que ya esté asociada a fichas del catálogo.
 
-El borrado de trámites, trámites de compraventa, direcciones y cuentas persistidas es lógico: las filas se conservan con `deletedAt` y se excluyen automáticamente de las consultas normales. La extensión de Prisma registra en `AuditLog` las escrituras (`CREATE`, `UPDATE`, `DELETE` y `RESTORE`), incluyendo el usuario autenticado cuando está disponible y los datos anteriores/nuevos. Los campos sensibles, como hashes de contraseñas y tokens, se redactan en el registro.
+El borrado de trámites, trámites de compraventa, direcciones, cuentas persistidas y suscripciones es lógico: las filas se conservan con `deletedAt` y se excluyen automáticamente de las consultas normales. La extensión de Prisma registra en `AuditLog` las escrituras (`CREATE`, `UPDATE`, `DELETE` y `RESTORE`), incluyendo el usuario autenticado cuando está disponible y los datos anteriores/nuevos. Los campos sensibles, como hashes de contraseñas y tokens, se redactan en el registro.
 
 ## `PUT` y `PATCH`
 
 - `PUT /recurso/:id` reemplaza los campos editables y requiere la ficha completa.
 - `PATCH /recurso/:id` modifica solo los campos enviados.
 
-En un `PUT` de trámite también se reemplazan sus listas anidadas de requisitos, pasos y oficinas. En un `PATCH`, las relaciones solo se modifican si se envían en el cuerpo.
+En un `PUT` de trámite, las listas anidadas de requisitos, pasos, documentos entregables y oficinas solo se reemplazan si se envían en el cuerpo; si se omiten, se conservan. En un `PATCH`, igualmente solo se modifican las relaciones enviadas.
 
 ## Postman y Swagger
 

@@ -266,39 +266,42 @@ export class TramitesService {
     dto: CreateTramiteDto,
   ): Promise<TramiteConRelaciones> {
     try {
+      const data: Prisma.TramiteUpdateInput = {
+        codigo: dto.codigo,
+        codigoOficial: dto.codigoOficial ?? null,
+        titulo: dto.titulo,
+        institucion: { connect: { id: dto.institucionId } },
+        finalidad: dto.finalidad,
+        plazoEntregaDias: dto.plazoEntregaDias,
+        modalidad: dto.modalidad,
+        notaRequisitos: dto.notaRequisitos ?? null,
+        baseLegal: dto.baseLegal ?? null,
+        fechaActualizacionOficial: dto.fechaActualizacionOficial
+          ? new Date(dto.fechaActualizacionOficial)
+          : null,
+      };
+
+      if (dto.documentosEntregables !== undefined) {
+        data.documentosEntregables = {
+          deleteMany: {},
+          create: dto.documentosEntregables.map((nombre) => ({ nombre })),
+        };
+      }
+      if (dto.requisitos !== undefined) {
+        data.requisitos = { deleteMany: {}, create: dto.requisitos };
+      }
+      if (dto.pasos !== undefined) {
+        data.pasos = { deleteMany: {}, create: dto.pasos };
+      }
+      if (dto.oficinaIds !== undefined) {
+        data.oficinas = {
+          set: dto.oficinaIds.map((oficinaId) => ({ id: oficinaId })),
+        };
+      }
+
       return await this.prisma.tramite.update({
         where: { id },
-        data: {
-          codigo: dto.codigo,
-          codigoOficial: dto.codigoOficial ?? null,
-          titulo: dto.titulo,
-          institucion: { connect: { id: dto.institucionId } },
-          finalidad: dto.finalidad,
-          plazoEntregaDias: dto.plazoEntregaDias,
-          modalidad: dto.modalidad,
-          notaRequisitos: dto.notaRequisitos ?? null,
-          documentosEntregables: {
-            deleteMany: {},
-            create: (dto.documentosEntregables ?? []).map((nombre) => ({
-              nombre,
-            })),
-          },
-          baseLegal: dto.baseLegal ?? null,
-          fechaActualizacionOficial: dto.fechaActualizacionOficial
-            ? new Date(dto.fechaActualizacionOficial)
-            : null,
-          requisitos: {
-            deleteMany: {},
-            create: dto.requisitos ?? [],
-          },
-          pasos: {
-            deleteMany: {},
-            create: dto.pasos ?? [],
-          },
-          oficinas: {
-            set: (dto.oficinaIds ?? []).map((oficinaId) => ({ id: oficinaId })),
-          },
-        },
+        data,
         include: tramiteInclude,
       });
     } catch (error) {

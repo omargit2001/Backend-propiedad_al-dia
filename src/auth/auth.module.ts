@@ -18,9 +18,14 @@ import { PasswordService } from './password.service.js';
       inject: [ConfigService],
       useFactory: (configService: ConfigService) => {
         const secret = configService.get<string>('JWT_SECRET');
-        if (!secret || secret.length < 32 || secret.startsWith('CAMBIAR_')) {
+        const placeholders = ['CAMBIAR_', 'reemplazar-por-', 'cambiar-por-'];
+        if (
+          !secret ||
+          secret.length < 32 ||
+          placeholders.some((placeholder) => secret.startsWith(placeholder))
+        ) {
           throw new Error(
-            'JWT_SECRET debe tener al menos 32 caracteres y no puede ser el placeholder.',
+            'JWT_SECRET debe tener al menos 32 caracteres y no puede ser un valor de ejemplo.',
           );
         }
         return {

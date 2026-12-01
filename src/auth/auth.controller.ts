@@ -1,4 +1,5 @@
 import { Body, Controller, HttpCode, HttpStatus, Post } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
 import {
   ApiCreatedResponse,
   ApiOkResponse,
@@ -16,6 +17,7 @@ export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
   @Post('registro')
+  @Throttle({ default: { ttl: 60_000, limit: 10 } })
   @ApiOperation({ summary: 'Registrar una cuenta' })
   @ApiCreatedResponse({ description: 'Cuenta creada sin exponer su contraseña.' })
   registrar(@Body() dto: RegistrarDto) {
@@ -23,6 +25,7 @@ export class AuthController {
   }
 
   @Post('login')
+  @Throttle({ default: { ttl: 60_000, limit: 10 } })
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Iniciar sesión y obtener un JWT' })
   @ApiOkResponse({ description: 'Token de acceso firmado.' })

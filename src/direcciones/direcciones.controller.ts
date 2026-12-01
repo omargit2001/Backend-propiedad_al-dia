@@ -26,6 +26,8 @@ import {
   ApiTags,
 } from "@nestjs/swagger";
 import { JwtAuthGuard } from "../auth/jwt-auth.guard.js";
+import { CurrentUser } from "../auth/current-user.decorator.js";
+import type { UsuarioAutenticado } from "../auth/interfaces/usuario-autenticado.interface.js";
 import { DireccionesService } from "./direcciones.service";
 import { CreateDireccionDto } from "./dto/create-direccion.dto";
 import { UpdateDireccionDto } from "./dto/update-direccion.dto";
@@ -46,10 +48,11 @@ export class DireccionesController {
   @ApiOkResponse({ description: "Lista de direcciones." })
   @ApiQuery({ name: "usuarioId", required: false, type: Number })
   findAll(
+    @CurrentUser() usuario: UsuarioAutenticado,
     @Query("usuarioId", new ParseIntPipe({ optional: true }))
     usuarioId?: number,
   ) {
-    return this.direccionesService.findAll(usuarioId);
+    return this.direccionesService.findAll(usuario, usuarioId);
   }
 
   @Get(":codigoOficina/ruta-gps")
@@ -95,16 +98,22 @@ export class DireccionesController {
   @ApiParam({ name: "id", type: Number })
   @ApiOkResponse({ description: "Dirección con su jerarquía de ubicación." })
   @ApiNotFoundResponse({ description: "La dirección no existe." })
-  findOne(@Param("id", ParseIntPipe) id: number) {
-    return this.direccionesService.findOne(id);
+  findOne(
+    @CurrentUser() usuario: UsuarioAutenticado,
+    @Param("id", ParseIntPipe) id: number,
+  ) {
+    return this.direccionesService.findOne(id, usuario);
   }
 
   @Post()
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({ summary: "Crear una dirección de usuario" })
   @ApiCreatedResponse({ description: "Dirección creada." })
-  create(@Body() createDireccionDto: CreateDireccionDto) {
-    return this.direccionesService.create(createDireccionDto);
+  create(
+    @CurrentUser() usuario: UsuarioAutenticado,
+    @Body() createDireccionDto: CreateDireccionDto,
+  ) {
+    return this.direccionesService.create(createDireccionDto, usuario);
   }
 
   @Put(":id")
@@ -115,10 +124,11 @@ export class DireccionesController {
     description: "La dirección no existe.",
   })
   updateFull(
+    @CurrentUser() usuario: UsuarioAutenticado,
     @Param("id", ParseIntPipe) id: number,
     @Body() createDireccionDto: CreateDireccionDto,
   ) {
-    return this.direccionesService.replace(id, createDireccionDto);
+    return this.direccionesService.replace(id, createDireccionDto, usuario);
   }
 
   @Patch(":id")
@@ -129,10 +139,11 @@ export class DireccionesController {
     description: "La dirección no existe.",
   })
   updatePartial(
+    @CurrentUser() usuario: UsuarioAutenticado,
     @Param("id", ParseIntPipe) id: number,
     @Body() updateDireccionDto: UpdateDireccionDto,
   ) {
-    return this.direccionesService.update(id, updateDireccionDto);
+    return this.direccionesService.update(id, updateDireccionDto, usuario);
   }
 
   @Delete(":id")
@@ -141,7 +152,10 @@ export class DireccionesController {
   @ApiParam({ name: "id", type: Number })
   @ApiNoContentResponse({ description: "Dirección eliminada." })
   @ApiNotFoundResponse({ description: "La dirección no existe." })
-  remove(@Param("id", ParseIntPipe) id: number) {
-    return this.direccionesService.remove(id);
+  remove(
+    @CurrentUser() usuario: UsuarioAutenticado,
+    @Param("id", ParseIntPipe) id: number,
+  ) {
+    return this.direccionesService.remove(id, usuario);
   }
 }

@@ -10,6 +10,7 @@ const SOFT_DELETE_MODELS = new Set([
   'TramiteCompraventa',
   'Direccion',
   'Usuario',
+  'Suscripcion',
 ]);
 
 const READ_OPERATIONS = new Set([
@@ -18,6 +19,7 @@ const READ_OPERATIONS = new Set([
   'findMany',
   'count',
   'aggregate',
+  'groupBy',
 ]);
 
 const SENSITIVE_KEYS = new Set([

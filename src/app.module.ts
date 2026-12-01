@@ -1,6 +1,7 @@
 import { Module } from "@nestjs/common";
-import { APP_INTERCEPTOR } from "@nestjs/core";
+import { APP_GUARD, APP_INTERCEPTOR } from "@nestjs/core";
 import { ConfigModule } from "@nestjs/config";
+import { ThrottlerGuard, ThrottlerModule } from "@nestjs/throttler";
 import { AppController } from "./app.controller";
 import { AppService } from "./app.service";
 import { TramitesModule } from "./tramites/tramites.module";
@@ -16,12 +17,19 @@ import { AuditUserInterceptor } from "./common/interceptors/audit-user.intercept
 import { RolesModule } from "./roles/roles.module.js";
 import { UbicacionesModule } from "./ubicaciones/ubicaciones.module.js";
 import { InstitucionesModule } from "./instituciones/instituciones.module.js";
+import { HealthController } from "./health/health.controller.js";
 
 @Module({
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
     }),
+    ThrottlerModule.forRoot([
+      {
+        ttl: 60_000,
+        limit: 100,
+      },
+    ]),
     PrismaModule,
     AuthModule,
     TramitesModule,
@@ -35,9 +43,10 @@ import { InstitucionesModule } from "./instituciones/instituciones.module.js";
     UbicacionesModule,
     InstitucionesModule,
   ],
-  controllers: [AppController],
+  controllers: [AppController, HealthController],
   providers: [
     AppService,
+    { provide: APP_GUARD, useClass: ThrottlerGuard },
     { provide: APP_INTERCEPTOR, useClass: AuditUserInterceptor },
   ],
 })

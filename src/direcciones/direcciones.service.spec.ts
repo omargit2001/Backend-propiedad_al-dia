@@ -21,11 +21,20 @@ describe("DireccionesService", () => {
     ubicacion: {
       findFirst: jest.fn(),
     },
+    usuario: {
+      findUnique: jest.fn(),
+    },
   };
+
+  const usuario = { sub: 7, email: "usuario@example.com" };
 
   beforeEach(async () => {
     jest.clearAllMocks();
     prismaMock.ubicacion.findFirst.mockResolvedValue({ id: 3 });
+    prismaMock.usuario.findUnique.mockResolvedValue({
+      roles: [{ codigo: "CIUDADANO" }],
+    });
+    prismaMock.direccion.findUnique.mockResolvedValue({ usuarioId: 7 });
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         DireccionesService,
@@ -43,7 +52,7 @@ describe("DireccionesService", () => {
   it("filters addresses by user and includes the location hierarchy", async () => {
     prismaMock.direccion.findMany.mockResolvedValue([]);
 
-    await service.findAll(7);
+    await service.findAll(usuario, 7);
 
     expect(prismaMock.direccion.findMany).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -63,17 +72,20 @@ describe("DireccionesService", () => {
   it("creates a personal address linked to a municipality", async () => {
     prismaMock.direccion.create.mockResolvedValue({ id: 8 });
 
-    await service.create({
-      municipioId: 3,
-      zonaOComunidad: "Centro",
-      calleOAvenida: "Avenida central",
-    });
+    await service.create(
+      {
+        municipioId: 3,
+        zonaOComunidad: "Centro",
+        calleOAvenida: "Avenida central",
+      },
+      usuario,
+    );
 
     expect(prismaMock.direccion.create).toHaveBeenCalledWith(
       expect.objectContaining({
         data: expect.objectContaining({
           municipioId: 3,
-          usuarioId: null,
+          usuarioId: 7,
         }),
       }),
     );
@@ -82,11 +94,15 @@ describe("DireccionesService", () => {
   it("replaces address fields and municipality", async () => {
     prismaMock.direccion.update.mockResolvedValue({ id: 5 });
 
-    await service.replace(5, {
-      municipioId: 3,
-      zonaOComunidad: "Centro",
-      calleOAvenida: "Avenida nueva",
-    });
+    await service.replace(
+      5,
+      {
+        municipioId: 3,
+        zonaOComunidad: "Centro",
+        calleOAvenida: "Avenida nueva",
+      },
+      usuario,
+    );
 
     expect(prismaMock.direccion.update).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -102,7 +118,7 @@ describe("DireccionesService", () => {
   it("maps a missing address to 404", async () => {
     prismaMock.direccion.findUnique.mockResolvedValue(null);
 
-    await expect(service.findOne(404)).rejects.toBeInstanceOf(
+    await expect(service.findOne(404, usuario)).rejects.toBeInstanceOf(
       NotFoundException,
     );
   });
@@ -116,11 +132,14 @@ describe("DireccionesService", () => {
     );
 
     await expect(
-      service.create({
-        municipioId: 3,
-        zonaOComunidad: "Centro",
-        calleOAvenida: "Calle prueba",
-      }),
+      service.create(
+        {
+          municipioId: 3,
+          zonaOComunidad: "Centro",
+          calleOAvenida: "Calle prueba",
+        },
+        usuario,
+      ),
     ).rejects.toBeInstanceOf(BadRequestException);
   });
 
@@ -133,7 +152,7 @@ describe("DireccionesService", () => {
     );
 
     await expect(
-      service.update(999, { municipioId: 3 }),
+      service.update(999, { municipioId: 3 }, usuario),
     ).rejects.toBeInstanceOf(NotFoundException);
   });
 

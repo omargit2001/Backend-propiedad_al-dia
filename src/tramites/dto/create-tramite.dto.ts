@@ -136,8 +136,8 @@ export class CreateTramiteDto {
   @IsArray()
   @ArrayMaxSize(100)
   @IsString({ each: true })
-  @MaxLength(500, { each: true })
-  documentosEntregables?: string[] = [];
+  @MaxLength(240, { each: true })
+  documentosEntregables?: string[];
 
   @ApiPropertyOptional({
     example: "Ley N.º 247 y normativa registral vigente.",
@@ -157,7 +157,7 @@ export class CreateTramiteDto {
   @ArrayMaxSize(100)
   @ValidateNested({ each: true })
   @Type(() => CreateRequisitoTramiteDto)
-  requisitos?: CreateRequisitoTramiteDto[] = [];
+  requisitos?: CreateRequisitoTramiteDto[];
 
   @ApiPropertyOptional({ type: [CreatePasoProcedimientoDto] })
   @IsOptional()
@@ -165,7 +165,7 @@ export class CreateTramiteDto {
   @ArrayMaxSize(100)
   @ValidateNested({ each: true })
   @Type(() => CreatePasoProcedimientoDto)
-  pasos?: CreatePasoProcedimientoDto[] = [];
+  pasos?: CreatePasoProcedimientoDto[];
 
   @ApiPropertyOptional({
     type: [Number],
@@ -178,5 +178,5 @@ export class CreateTramiteDto {
   @IsInt({ each: true })
   @Min(1, { each: true })
   @Type(() => Number)
-  oficinaIds?: number[] = [];
+  oficinaIds?: number[];
 }

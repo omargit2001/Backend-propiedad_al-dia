@@ -8,6 +8,7 @@ import { PrismaService } from "../prisma/prisma.service";
 import { CreateDireccionDto } from "./dto/create-direccion.dto";
 import { UpdateDireccionDto } from "./dto/update-direccion.dto";
 import { CalcularRutaGpsDto } from "./dto/calcular-ruta-gps.dto";
+import type { UsuarioAutenticado } from "../auth/interfaces/usuario-autenticado.interface.js";
 import {
   calcularDistanciaHaversine,
   crearGoogleMapsUrl,
@@ -85,10 +86,15 @@ export type DireccionConMunicipio = Prisma.DireccionGetPayload<{
 export class DireccionesService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async findAll(usuarioId?: number): Promise<DireccionConMunicipio[]> {
+  async findAll(
+    usuario: UsuarioAutenticado,
+    usuarioId?: number,
+  ): Promise<DireccionConMunicipio[]> {
     try {
+      const esAdmin = await this.esAdmin(usuario);
+      const filtro = esAdmin ? usuarioId : usuario.sub;
       return await this.prisma.direccion.findMany({
-        where: usuarioId === undefined ? undefined : { usuarioId },
+        where: filtro === undefined ? undefined : { usuarioId: filtro },
         include: direccionInclude,
         orderBy: { id: "asc" },
       });
@@ -97,7 +103,10 @@ export class DireccionesService {
     }
   }
 
-  async findOne(id: number): Promise<DireccionConMunicipio> {
+  async findOne(
+    id: number,
+    usuario: UsuarioAutenticado,
+  ): Promise<DireccionConMunicipio> {
     try {
       const direccion = await this.prisma.direccion.findUnique({
         where: { id },
@@ -108,6 +117,7 @@ export class DireccionesService {
           `La dirección con ID ${id} no está registrada en el sistema.`,
         );
       }
+      await this.assertPropietario(direccion.usuarioId, usuario, id);
       return direccion;
     } catch (error) {
       this.handlePrismaError(error);
@@ -204,12 +214,16 @@ export class DireccionesService {
     };
   }
 
-  async create(dto: CreateDireccionDto): Promise<DireccionConMunicipio> {
+  async create(
+    dto: CreateDireccionDto,
+    usuario: UsuarioAutenticado,
+  ): Promise<DireccionConMunicipio> {
     try {
       await this.assertMunicipio(dto.municipioId);
+      const esAdmin = await this.esAdmin(usuario);
       return await this.prisma.direccion.create({
         data: {
-          usuarioId: dto.usuarioId ?? null,
+          usuarioId: esAdmin ? (dto.usuarioId ?? null) : usuario.sub,
           municipioId: dto.municipioId,
           zonaOComunidad: dto.zonaOComunidad,
           calleOAvenida: dto.calleOAvenida,
@@ -225,13 +239,16 @@ export class DireccionesService {
   async replace(
     id: number,
     dto: CreateDireccionDto,
+    usuario: UsuarioAutenticado,
   ): Promise<DireccionConMunicipio> {
     try {
+      await this.assertAcceso(id, usuario);
       await this.assertMunicipio(dto.municipioId);
+      const esAdmin = await this.esAdmin(usuario);
       return await this.prisma.direccion.update({
         where: { id },
         data: {
-          usuarioId: dto.usuarioId ?? null,
+          usuarioId: esAdmin ? (dto.usuarioId ?? null) : usuario.sub,
           municipioId: dto.municipioId,
           zonaOComunidad: dto.zonaOComunidad,
           calleOAvenida: dto.calleOAvenida,
@@ -247,12 +264,15 @@ export class DireccionesService {
   async update(
     id: number,
     dto: UpdateDireccionDto,
+    usuario: UsuarioAutenticado,
   ): Promise<DireccionConMunicipio> {
+    await this.assertAcceso(id, usuario);
     if (dto.municipioId !== undefined) {
       await this.assertMunicipio(dto.municipioId);
     }
+    const esAdmin = await this.esAdmin(usuario);
     const data: Prisma.DireccionUncheckedUpdateInput = {};
-    if (dto.usuarioId !== undefined) data.usuarioId = dto.usuarioId;
+    if (dto.usuarioId !== undefined && esAdmin) data.usuarioId = dto.usuarioId;
     if (dto.municipioId !== undefined) data.municipioId = dto.municipioId;
     if (dto.zonaOComunidad !== undefined) {
       data.zonaOComunidad = dto.zonaOComunidad;
@@ -270,12 +290,53 @@ export class DireccionesService {
     }
   }
 
-  async remove(id: number): Promise<void> {
+  async remove(id: number, usuario: UsuarioAutenticado): Promise<void> {
     try {
+      await this.assertAcceso(id, usuario);
       await this.prisma.direccion.delete({ where: { id } });
     } catch (error) {
       this.handlePrismaError(error);
     }
+  }
+
+  private async esAdmin(usuario: UsuarioAutenticado): Promise<boolean> {
+    if (usuario.roles?.includes("ADMIN")) {
+      return true;
+    }
+    const registro = await this.prisma.usuario.findUnique({
+      where: { id: usuario.sub },
+      select: { roles: { select: { codigo: true } } },
+    });
+    return registro?.roles.some(({ codigo }) => codigo === "ADMIN") ?? false;
+  }
+
+  private async assertPropietario(
+    usuarioId: number | null,
+    usuario: UsuarioAutenticado,
+    direccionId: number,
+  ): Promise<void> {
+    if (usuarioId === usuario.sub || (await this.esAdmin(usuario))) {
+      return;
+    }
+    throw new NotFoundException(
+      `La dirección con ID ${direccionId} no está registrada en el sistema.`,
+    );
+  }
+
+  private async assertAcceso(
+    id: number,
+    usuario: UsuarioAutenticado,
+  ): Promise<void> {
+    const direccion = await this.prisma.direccion.findUnique({
+      where: { id },
+      select: { usuarioId: true },
+    });
+    if (!direccion) {
+      throw new NotFoundException(
+        `La dirección con ID ${id} no está registrada en el sistema.`,
+      );
+    }
+    await this.assertPropietario(direccion.usuarioId, usuario, id);
   }
 
   private async assertMunicipio(municipioId: number): Promise<void> {
