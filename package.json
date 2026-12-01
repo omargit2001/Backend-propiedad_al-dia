@@ -26,7 +26,11 @@
     "prisma:validate": "prisma validate",
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
-    "db:seed": "prisma db seed"
+    "db:seed": "prisma db seed",
+    "docker:up": "docker compose up -d --build",
+    "docker:down": "docker compose down",
+    "docker:seed": "docker compose run --rm seed",
+    "docker:logs": "docker compose logs -f app"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"

@@ -1,0 +1,27 @@
+# Dependencias y artefactos locales
+node_modules
+dist
+coverage
+*.tsbuildinfo
+
+# Secretos: nunca deben entrar a la imagen
+.env
+.env.*
+!.env.example
+
+# Control de versiones y sistema operativo
+.git
+.gitignore
+.DS_Store
+__MACOSX
+._*
+
+# Documentación y herramientas que no se usan en runtime
+README.md
+postman
+modelo_er_tramites.drawio
+*.log
+
+# Pruebas (no se necesitan para compilar ni ejecutar)
+test
+**/*.spec.ts
