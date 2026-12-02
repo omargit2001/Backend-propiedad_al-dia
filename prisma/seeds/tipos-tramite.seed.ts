@@ -39,12 +39,20 @@ interface TramiteSeed {
 
 const OFICINAS_SEED: Record<
   string,
-  { nombre: string; direccion: string; telefono: string }
+  {
+    nombre: string;
+    direccion: string;
+    telefono: string;
+    latitud: number;
+    longitud: number;
+  }
 > = {
   "CHQ-SUCRE-CENTRAL": {
     nombre: "Oficina Central de Sucre",
     direccion: "Av. Venezuela esq. Ladislao Cabrera (edificio TDJ)",
     telefono: "+591 4 1234567",
+    latitud: -19.0478,
+    longitud: -65.2592,
   },
 };
 

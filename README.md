@@ -128,7 +128,9 @@ Envía el token obtenido en `Authorization: Bearer <token>` al llamar endpoints 
 
 ### Usuarios de prueba
 
-El seed crea solo la cuenta administradora definida en `SEED_ADMIN_EMAIL`. Para la defensa puedes crear cuentas con otros roles:
+El seed crea solo la cuenta administradora definida en `SEED_ADMIN_EMAIL`. La migración inicial conserva además una cuenta técnica `legacy-migration@invalid.local`, sin roles y con contraseña deshabilitada, usada para no perder la propiedad de trámites antiguos; no puede iniciar sesión.
+
+Para la defensa puedes crear cuentas con otros roles:
 
 ```bash
 # 1. Registrar un ciudadano (queda con rol CIUDADANO)
@@ -217,7 +219,7 @@ El seed crea o actualiza la cuenta indicada por `SEED_ADMIN_EMAIL` y `SEED_ADMIN
 
 `GET /api/v1/ubicaciones` lista los departamentos. Envía `padreId` para obtener los hijos de una ubicación y recorrer la jerarquía de departamentos, provincias y municipios.
 
-Las oficinas pueden incluir `latitud` y `longitud`. Para calcular una ruta hasta una oficina registrada:
+Las oficinas pueden incluir `latitud` y `longitud`. La oficina sembrada `CHQ-SUCRE-CENTRAL` ya incluye coordenadas, por lo que el ejemplo funciona tras ejecutar el seed. Para calcular una ruta hasta una oficina registrada:
 
 ```http
 GET /api/v1/direcciones/CHQ-SUCRE-CENTRAL/ruta-gps?origenLatitud=-19.0333&origenLongitud=-65.2627&modo=driving
@@ -296,3 +298,7 @@ Para ejecutar pruebas e2e:
 ```bash
 npm run test:e2e
 ```
+
+## Defensa
+
+El guion de demostración, los comandos de referencia y el checklist de entrega están en [`docs/GUION_DEFENSA.md`](./docs/GUION_DEFENSA.md).
