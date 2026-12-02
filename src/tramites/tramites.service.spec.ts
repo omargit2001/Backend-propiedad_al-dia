@@ -73,6 +73,25 @@ describe("TramitesService", () => {
     );
   });
 
+  it("preserves nested lists when they are omitted from a PUT", async () => {
+    prismaMock.tramite.update.mockResolvedValue({ id: 1, codigo: 1 });
+
+    await service.replace(1, {
+      codigo: 1,
+      titulo: "Corrección de identidad",
+      finalidad: "Actualizar los datos registrales.",
+      institucionId: 1,
+      plazoEntregaDias: 5,
+      modalidad: "PRESENCIAL",
+    });
+
+    const data = prismaMock.tramite.update.mock.calls[0][0].data;
+    expect(data).not.toHaveProperty("requisitos");
+    expect(data).not.toHaveProperty("pasos");
+    expect(data).not.toHaveProperty("oficinas");
+    expect(data).not.toHaveProperty("documentosEntregables");
+  });
+
   it("returns 404 when a catalog entry does not exist", async () => {
     prismaMock.tramite.findFirst.mockResolvedValue(null);
 

@@ -293,8 +293,31 @@ npm test -- --runInBand
 npm run lint
 ```
 
-Para ejecutar pruebas e2e:
+Para ejecutar pruebas e2e (requieren PostgreSQL levantado y `.env` configurado):
 
 ```bash
 npm run test:e2e
 ```
+
+### Cobertura de pruebas
+
+**Unitarias:** 29 suites / 103 tests.
+
+| Área | Qué cubre |
+|---|---|
+| Autenticación | Registro normalizado, duplicados `409`, emisión de JWT, rehash de bcrypt/scrypt legacy y `401` genérico |
+| Contraseñas | Argon2id, verificación, salt distinto, hash corrupto y verificación dummy |
+| Autorización | `RolesGuard` y `PermissionsGuard` consultando roles/permisos actuales en la base |
+| Auditoría y borrado lógico | `delete` → `update`, `RESTORE`, `deleteMany`, redacción de hashes y auditoría transaccional |
+| Errores Prisma | `P2002` → `409`, `P2025` → `404` y `P2003` → `400` |
+| Direcciones | Filtrado por usuario, **control de propiedad** en lectura/edición/borrado, acceso de `ADMIN`, errores Prisma y GPS |
+| Trámites | `PUT` **conserva** las listas anidadas omitidas, requisitos y fechas hábiles |
+| Compraventas | Requisitos base, reglas de avance, propiedad y borrado |
+| Salud | `/health` responde `ok` y propaga fallos de la base |
+
+**E2E:** 4 pruebas contra la API real:
+
+- `GET /api/v1` → `200`
+- `GET /api/v1/health` → `200`
+- `GET /api/v1/tramites` sin token → `401`
+- `POST /api/v1/auth/login` con credenciales inválidas → `401`

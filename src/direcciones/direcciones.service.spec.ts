@@ -123,6 +123,45 @@ describe("DireccionesService", () => {
     );
   });
 
+  describe("control de propiedad", () => {
+    it("hides another user's address on read", async () => {
+      prismaMock.direccion.findUnique.mockResolvedValue({ usuarioId: 99 });
+
+      await expect(service.findOne(5, usuario)).rejects.toBeInstanceOf(
+        NotFoundException,
+      );
+    });
+
+    it("blocks updating another user's address", async () => {
+      prismaMock.direccion.findUnique.mockResolvedValue({ usuarioId: 99 });
+
+      await expect(
+        service.update(5, { zonaOComunidad: "Intento ajeno" }, usuario),
+      ).rejects.toBeInstanceOf(NotFoundException);
+      expect(prismaMock.direccion.update).not.toHaveBeenCalled();
+    });
+
+    it("blocks deleting another user's address", async () => {
+      prismaMock.direccion.findUnique.mockResolvedValue({ usuarioId: 99 });
+
+      await expect(service.remove(5, usuario)).rejects.toBeInstanceOf(
+        NotFoundException,
+      );
+      expect(prismaMock.direccion.delete).not.toHaveBeenCalled();
+    });
+
+    it("allows an administrator to read any address", async () => {
+      prismaMock.direccion.findUnique.mockResolvedValue({
+        id: 5,
+        usuarioId: 99,
+      });
+
+      await expect(
+        service.findOne(5, { ...usuario, roles: ["ADMIN"] }),
+      ).resolves.toEqual({ id: 5, usuarioId: 99 });
+    });
+  });
+
   it.each(["P2002", "P2003"])("maps Prisma error %s to 400", async (code) => {
     prismaMock.direccion.create.mockRejectedValue(
       new Prisma.PrismaClientKnownRequestError("Invalid relation", {
