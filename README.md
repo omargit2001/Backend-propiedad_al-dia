@@ -298,7 +298,3 @@ Para ejecutar pruebas e2e:
 ```bash
 npm run test:e2e
 ```
-
-## Defensa
-
-El guion de demostración, los comandos de referencia y el checklist de entrega están en [`docs/GUION_DEFENSA.md`](./docs/GUION_DEFENSA.md).
