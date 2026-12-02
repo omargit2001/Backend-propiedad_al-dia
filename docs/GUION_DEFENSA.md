@@ -66,11 +66,13 @@ curl -s -o /dev/null -w "%{http_code}\n" http://localhost:3001/api/v1/docs
 
 ### 4:00 — Catálogo de trámites (2 min)
 - `GET /tramites?search=identidad&modalidad=PRESENCIAL`.
-- `GET /tramites/1` y mostrar requisitos, pasos, documentos y oficina.
-- `POST /tramites/1/verificar-requisitos` con `{"requisitosCumplidosIds":[11,12,13,14],"fechaInicio":"2026-12-02"}`:
-  el resultado indica que falta el requisito `15` y no es apto para iniciar.
-- Repetir con `[11,12,13,14,15]` para mostrar `aptoParaIniciar: true` y la fecha
-  estimada de entrega en días hábiles.
+- `GET /tramites/1` y mostrar requisitos, pasos, documentos y oficina. Anota los
+  IDs de requisitos que devuelve (en una base recién sembrada son `1,2,3,4,5`).
+- `POST /tramites/1/verificar-requisitos` con todos menos el último:
+  `{"requisitosCumplidosIds":[1,2,3,4],"fechaInicio":"2026-12-02"}`. El resultado
+  indica que falta el último requisito y `aptoParaIniciar: false`.
+- Repetir con todos (`[1,2,3,4,5]`) para mostrar `aptoParaIniciar: true` y la
+  fecha estimada de entrega en días hábiles.
 
 ### 6:00 — Escritura y auditoría (2 min)
 - Con token `ADMIN`, `PATCH /tramites/1` cambiando solo el título.
@@ -120,10 +122,15 @@ Trámites:
 ```bash
 curl -s "$BASE/tramites?search=identidad&modalidad=PRESENCIAL"
 curl -s "$BASE/tramites/1"
+
+# Obtener los IDs de requisitos del trámite 1
+REQ_IDS=$(curl -s "$BASE/tramites/1" -H "Authorization: Bearer $ADMIN_TOKEN" \
+  | node -pe "JSON.parse(require('fs').readFileSync(0,'utf8')).requisitos.map(r=>r.id).join(',')")
+
 curl -s -X POST "$BASE/tramites/1/verificar-requisitos" \
   -H "Authorization: Bearer $ADMIN_TOKEN" \
   -H 'Content-Type: application/json' \
-  -d '{"requisitosCumplidosIds":[11,12,13,14],"fechaInicio":"2026-12-02"}'
+  -d "{\"requisitosCumplidosIds\":[$REQ_IDS],\"fechaInicio\":\"2026-12-02\"}"
 ```
 
 Compraventa:
