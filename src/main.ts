@@ -1,30 +1,17 @@
 import { NestFactory } from '@nestjs/core';
-import { Logger, ValidationPipe } from '@nestjs/common';
+import { Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
-import helmet from 'helmet';
 import { AppModule } from './app.module';
-import { PrismaExceptionFilter } from './prisma/prisma-exception.filter';
+import { configureApp } from './app.setup';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
-  app.use(helmet({ contentSecurityPolicy: false }));
-  app.enableCors();
+  configureApp(app);
   app.enableShutdownHooks();
-  app.useGlobalFilters(new PrismaExceptionFilter());
 
   const configService = app.get(ConfigService);
   const port = Number(configService.get<string>('PORT', '3001'));
-
-  app.useGlobalPipes(
-    new ValidationPipe({
-      whitelist: true,
-      forbidNonWhitelisted: true,
-      transform: true,
-    }),
-  );
-
-  app.setGlobalPrefix('api/v1');
 
   const swaggerConfig = new DocumentBuilder()
     .setTitle('Propiedad al Día API')

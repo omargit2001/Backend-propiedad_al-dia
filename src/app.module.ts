@@ -19,6 +19,11 @@ import { UbicacionesModule } from "./ubicaciones/ubicaciones.module.js";
 import { InstitucionesModule } from "./instituciones/instituciones.module.js";
 import { HealthController } from "./health/health.controller.js";
 
+// En las pruebas e2e el rate limit se desactiva para que los flujos no
+// dependan de la ventana de 60 segundos. En cualquier otro entorno sigue
+// activo salvo que se indique explícitamente lo contrario.
+const rateLimitEnabled = process.env.RATE_LIMIT_ENABLED !== "false";
+
 @Module({
   imports: [
     ConfigModule.forRoot({
@@ -46,7 +51,9 @@ import { HealthController } from "./health/health.controller.js";
   controllers: [AppController, HealthController],
   providers: [
     AppService,
-    { provide: APP_GUARD, useClass: ThrottlerGuard },
+    ...(rateLimitEnabled
+      ? [{ provide: APP_GUARD, useClass: ThrottlerGuard }]
+      : []),
     { provide: APP_INTERCEPTOR, useClass: AuditUserInterceptor },
   ],
 })

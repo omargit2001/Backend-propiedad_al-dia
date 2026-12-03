@@ -293,11 +293,13 @@ npm test -- --runInBand
 npm run lint
 ```
 
-Para ejecutar pruebas e2e (requieren PostgreSQL levantado y `.env` configurado):
+Para ejecutar pruebas e2e (requieren PostgreSQL levantado, `.env` configurado y el seed aplicado):
 
 ```bash
 npm run test:e2e
 ```
+
+Los e2e comparten la misma configuración global que `main.ts` mediante `src/app.setup.ts` (Helmet, CORS, `ValidationPipe`, filtro de Prisma y prefijo `api/v1`). El rate limit se desactiva solo en este entorno con `RATE_LIMIT_ENABLED=false` (`test/setup-e2e.ts`); en producción permanece activo. Los datos creados por las pruebas se eliminan al finalizar.
 
 ### Cobertura de pruebas
 
@@ -315,9 +317,12 @@ npm run test:e2e
 | Compraventas | Requisitos base, reglas de avance, propiedad y borrado |
 | Salud | `/health` responde `ok` y propaga fallos de la base |
 
-**E2E:** 4 pruebas contra la API real:
+**E2E:** 15 pruebas contra la API real:
 
-- `GET /api/v1` → `200`
-- `GET /api/v1/health` → `200`
-- `GET /api/v1/tramites` sin token → `401`
-- `POST /api/v1/auth/login` con credenciales inválidas → `401`
+- Arranque: `GET /api/v1` → `200`.
+- Salud: `GET /api/v1/health` → `200` con `status: "ok"`.
+- Autenticación: login inválido → `401`, login del admin → `200` con JWT y registro de dos ciudadanos de prueba.
+- Catálogo: `GET /tramites` sin token → `401`; con token → `200` paginado; detalle con requisitos y verificación de requisitos.
+- Direcciones (IDOR): cada usuario lee su dirección, pero no puede leer, editar ni borrar la de otro, ni verla en su listado.
+- Compraventa completa: crear → verificar los 5 requisitos → avanzar a `INSCRIPCION_RAPIDA` → borrar (soft delete) → `404`.
+- Rate limit: 12 intentos de login seguidos devuelven `401`, no `429`, porque está desactivado en e2e.
