@@ -14,7 +14,7 @@ describe('UsuariosController', () => {
     const module: TestingModule = await Test.createTestingModule({
       controllers: [UsuariosController],
       providers: [
-        UsuariosService,
+        { provide: UsuariosService, useValue: {} },
         { provide: UsuariosAdminService, useValue: {} },
         { provide: JwtAuthGuard, useValue: { canActivate: jest.fn() } },
         { provide: RolesGuard, useValue: { canActivate: jest.fn() } },

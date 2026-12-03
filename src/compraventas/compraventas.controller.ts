@@ -51,7 +51,7 @@ export class CompraventasController {
   listar(@CurrentUser() usuario: UsuarioAutenticado) {
     return this.compraventasService.listar(
       usuario.sub,
-      usuario.roles?.includes("ADMIN") ?? false,
+      usuario.permissions?.includes("compraventas:leer_todos") ?? false,
     );
   }
 
@@ -64,7 +64,7 @@ export class CompraventasController {
     return this.compraventasService.obtener(
       id,
       usuario.sub,
-      usuario.roles?.includes("ADMIN") ?? false,
+      usuario.permissions?.includes("compraventas:leer_todos") ?? false,
     );
   }
 

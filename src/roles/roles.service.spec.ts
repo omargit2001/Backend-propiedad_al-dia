@@ -10,7 +10,7 @@ describe("RolesService", () => {
     },
     rolPermiso: {
       deleteMany: jest.fn(),
-      createMany: jest.fn(),
+      create: jest.fn(),
     },
   };
   const prisma = {
@@ -62,8 +62,8 @@ describe("RolesService", () => {
     expect(tx.rolPermiso.deleteMany).toHaveBeenCalledWith({
       where: { rolId: 1 },
     });
-    expect(tx.rolPermiso.createMany).toHaveBeenCalledWith({
-      data: [{ rolId: 1, permisoId: 4 }],
+    expect(tx.rolPermiso.create).toHaveBeenCalledWith({
+      data: { rolId: 1, permisoId: 4 },
     });
   });
 

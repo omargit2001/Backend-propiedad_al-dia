@@ -6,11 +6,15 @@ describe('UsuariosAdminService', () => {
   const prisma = {
     usuario: { findMany: jest.fn(), findFirst: jest.fn(), update: jest.fn() },
     rol: { findMany: jest.fn() },
+    $transaction: jest.fn(),
   };
   let service: UsuariosAdminService;
 
   beforeEach(() => {
     jest.clearAllMocks();
+    prisma.$transaction.mockImplementation(
+      (callback: (tx: typeof prisma) => unknown) => callback(prisma),
+    );
     service = new UsuariosAdminService(prisma as unknown as PrismaService);
   });
 

@@ -51,6 +51,12 @@ import { PasswordService } from './password.service.js';
     PermissionsGuard,
     RolesGuard,
   ],
-  exports: [JwtAuthGuard, JwtModule, PermissionsGuard, RolesGuard],
+  exports: [
+    JwtAuthGuard,
+    JwtModule,
+    PasswordService,
+    PermissionsGuard,
+    RolesGuard,
+  ],
 })
 export class AuthModule {}

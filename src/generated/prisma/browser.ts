@@ -113,6 +113,21 @@ export type RequisitoCompraventa = Prisma.RequisitoCompraventaModel
  */
 export type MensajeTramite = Prisma.MensajeTramiteModel
 /**
+ * Model Observacion
+ * 
+ */
+export type Observacion = Prisma.ObservacionModel
+/**
+ * Model Tarea
+ * 
+ */
+export type Tarea = Prisma.TareaModel
+/**
+ * Model Evento
+ * 
+ */
+export type Evento = Prisma.EventoModel
+/**
  * Model Direccion
  * 
  */

@@ -56,12 +56,12 @@ export class RolesService {
       }
 
       await tx.rolPermiso.deleteMany({ where: { rolId: id } });
-      if (permisos.length > 0) {
-        await tx.rolPermiso.createMany({
-          data: permisos.map(({ id: permisoId }) => ({
+      for (const { id: permisoId } of permisos) {
+        await tx.rolPermiso.create({
+          data: {
             rolId: id,
             permisoId,
-          })),
+          },
         });
       }
 

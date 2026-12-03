@@ -45,6 +45,7 @@ describe("PermissionsGuard", () => {
 
     await expect(guard.canActivate(context)).resolves.toBe(true);
     expect(request.user.roles).toEqual(["CIUDADANO"]);
+    expect(request.user.permissions).toEqual(["tramites:crear"]);
   });
 
   it("denies a permission absent from the current database roles", async () => {

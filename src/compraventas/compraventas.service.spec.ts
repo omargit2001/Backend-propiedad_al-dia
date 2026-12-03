@@ -206,6 +206,30 @@ describe("CompraventasService", () => {
     );
   });
 
+  it("lists only owned records unless the caller has global-read permission", async () => {
+    prismaMock.tramiteCompraventa.findMany.mockResolvedValue([]);
+
+    await service.listar(7, false);
+    expect(prismaMock.tramiteCompraventa.findMany).toHaveBeenLastCalledWith(
+      expect.objectContaining({ where: { usuarioId: 7 } }),
+    );
+
+    await service.listar(7, true);
+    expect(prismaMock.tramiteCompraventa.findMany).toHaveBeenLastCalledWith(
+      expect.objectContaining({ where: undefined }),
+    );
+  });
+
+  it("allows global detail reads only when the caller has global-read permission", async () => {
+    prismaMock.tramiteCompraventa.findFirst.mockResolvedValue({ id: 1 });
+
+    await service.obtener(1, 7, true);
+
+    expect(prismaMock.tramiteCompraventa.findFirst).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { id: 1 } }),
+    );
+  });
+
   it("stores updated observations as authored bitacora messages", async () => {
     tx.tramiteCompraventa.findFirst.mockResolvedValue({
       id: 1,

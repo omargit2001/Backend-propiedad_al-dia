@@ -18,10 +18,14 @@ describe('API (e2e)', () => {
   let tramiteId: number;
   let direccionId: number;
   let compraventaId: number | undefined;
+  let tareaId: number | undefined;
+  let eventoId: number | undefined;
+  let observacionId: number | undefined;
 
   const run = Date.now();
   const emailA = `e2e.a.${run}@example.com`;
   const emailB = `e2e.b.${run}@example.com`;
+  const adminCreatedUserEmail = `e2e.admin-created.${run}@example.com`;
   const password = 'E2eCiudadano123!';
 
   beforeAll(async () => {
@@ -113,6 +117,17 @@ describe('API (e2e)', () => {
         if (compraventaId !== undefined) {
           await prisma.$executeRaw`DELETE FROM "TramiteCompraventa" WHERE "id" = ${compraventaId}`;
         }
+        if (observacionId !== undefined) {
+          await prisma.$executeRaw`DELETE FROM "Observacion" WHERE "id" = ${observacionId}`;
+        }
+        if (tareaId !== undefined) {
+          await prisma.$executeRaw`DELETE FROM "AuditLog" WHERE "entity" = 'Tarea' AND "entityId" = ${String(tareaId)}`;
+          await prisma.$executeRaw`DELETE FROM "Tarea" WHERE "id" = ${tareaId}`;
+        }
+        if (eventoId !== undefined) {
+          await prisma.$executeRaw`DELETE FROM "Evento" WHERE "id" = ${eventoId}`;
+        }
+        await prisma.$executeRaw`DELETE FROM "Usuario" WHERE "email" = ${adminCreatedUserEmail}`;
         await prisma.$executeRaw`DELETE FROM "Usuario" WHERE "email" IN (${emailA}, ${emailB})`;
       }
     } finally {
@@ -243,6 +258,112 @@ describe('API (e2e)', () => {
     ).toBe(false);
   });
 
+  it('solo ADMIN puede acceder al CRUD legacy de observaciones', async () => {
+    await request(app.getHttpServer())
+      .get('/api/v1/observaciones')
+      .set('Authorization', `Bearer ${tokenA}`)
+      .expect(403);
+
+    await request(app.getHttpServer())
+      .get('/api/v1/observaciones')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .expect(200);
+  });
+
+  it('persiste tareas, eventos y observaciones en PostgreSQL', async () => {
+    const tarea = await request(app.getHttpServer())
+      .post('/api/v1/tareas')
+      .set('Authorization', `Bearer ${tokenA}`)
+      .send({ titulo: 'Tarea e2e', descripcion: 'Registro persistente' })
+      .expect(201);
+    tareaId = tarea.body.id as number;
+
+    const auditoriaCreacion = await prisma.auditLog.findFirst({
+      where: {
+        entity: 'Tarea',
+        entityId: String(tareaId),
+        action: 'CREATE',
+      },
+      include: { user: { select: { email: true } } },
+    });
+    expect(auditoriaCreacion?.user?.email).toBe(emailA);
+
+    await request(app.getHttpServer())
+      .patch(`/api/v1/tareas/${tareaId}`)
+      .set('Authorization', `Bearer ${tokenA}`)
+      .send({ titulo: 'Tarea e2e actualizada' })
+      .expect(200);
+
+    const auditoriaActualizacion = await prisma.auditLog.findFirst({
+      where: {
+        entity: 'Tarea',
+        entityId: String(tareaId),
+        action: 'UPDATE',
+      },
+      include: { user: { select: { email: true } } },
+    });
+    expect(auditoriaActualizacion?.user?.email).toBe(emailA);
+
+    const lecturaTarea = await request(app.getHttpServer())
+      .get(`/api/v1/tareas/${tareaId}`)
+      .set('Authorization', `Bearer ${tokenB}`)
+      .expect(200);
+    expect(lecturaTarea.body.titulo).toBe('Tarea e2e actualizada');
+
+    const evento = await request(app.getHttpServer())
+      .post('/api/v1/eventos')
+      .set('Authorization', `Bearer ${tokenA}`)
+      .send({
+        nombre: 'Evento e2e',
+        fecha: '2026-12-20',
+        ubicacion: 'Auditorio',
+      })
+      .expect(201);
+    eventoId = evento.body.id as number;
+
+    const lecturaEvento = await request(app.getHttpServer())
+      .get(`/api/v1/eventos/${eventoId}`)
+      .set('Authorization', `Bearer ${tokenB}`)
+      .expect(200);
+    expect(lecturaEvento.body.fecha).toBe('2026-12-20');
+
+    const observacion = await request(app.getHttpServer())
+      .post('/api/v1/observaciones')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ tramiteId, descripcion: 'Observación e2e' })
+      .expect(201);
+    observacionId = observacion.body.id as number;
+    expect(observacion.body.autor.email).toBeDefined();
+
+    const lecturaObservacion = await request(app.getHttpServer())
+      .get(`/api/v1/observaciones/${observacionId}`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .expect(200);
+    expect(lecturaObservacion.body.descripcion).toBe('Observación e2e');
+  });
+
+  it('administra usuarios usando el modelo persistente y sin devolver hashes', async () => {
+    const usuario = await request(app.getHttpServer())
+      .post('/api/v1/usuarios')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({
+        ci: String(run).slice(-8),
+        nombreCompleto: 'Usuario E2E',
+        correo: adminCreatedUserEmail,
+        telefono: '70000002',
+        password: 'UsuarioE2e123!',
+      })
+      .expect(201);
+
+    expect(usuario.body).not.toHaveProperty('passwordHash');
+    expect(usuario.body.correo).toBe(adminCreatedUserEmail);
+
+    await request(app.getHttpServer())
+      .get(`/api/v1/usuarios/${usuario.body.id}`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .expect(200);
+  });
+
   it('completa el flujo de una compraventa', async () => {
     const crear = await request(app.getHttpServer())
       .post('/api/v1/compraventas')
@@ -272,7 +393,9 @@ describe('API (e2e)', () => {
 
     for (const requisito of requisitos) {
       await request(app.getHttpServer())
-        .patch(`/api/v1/compraventas/${id}/requisitos/${requisito.id}/verificar`)
+        .patch(
+          `/api/v1/compraventas/${id}/requisitos/${requisito.id}/verificar`,
+        )
         .set('Authorization', `Bearer ${adminToken}`)
         .send({
           presentoOriginal: true,

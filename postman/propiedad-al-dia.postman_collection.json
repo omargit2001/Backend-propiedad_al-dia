@@ -24,7 +24,7 @@
         },
         {
           "name": "Obtener usuario 1",
-          "request": { "method": "GET", "url": "{{baseUrl}}/usuarios/1" }
+          "request": { "method": "GET", "url": "{{baseUrl}}/usuarios/{{usuarioId}}" }
         },
         {
           "name": "Crear usuario válido",
@@ -54,7 +54,7 @@
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"ci\": \"{{uniqueCi}}\",\n  \"nombreCompleto\": \"María Postman\",\n  \"correo\": \"maria.postman@example.com\",\n  \"telefono\": \"70000001\"\n}",
+              "raw": "{\n  \"ci\": \"{{uniqueCi}}\",\n  \"nombreCompleto\": \"María Postman\",\n  \"correo\": \"maria.postman.{{uniqueCi}}@example.com\",\n  \"telefono\": \"70000001\",\n  \"password\": \"PostmanPass123!\"\n}",
               "options": { "raw": { "language": "json" } }
             },
             "url": "{{baseUrl}}/usuarios"
@@ -85,20 +85,20 @@
           }
         },
         {
-          "name": "Reemplazar usuario 1 (PUT)",
+          "name": "Reemplazar usuario creado (PUT)",
           "request": {
             "method": "PUT",
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"ci\": \"12345678\",\n  \"nombreCompleto\": \"Juan Pérez Choque\",\n  \"correo\": \"juan.perez@email.com\",\n  \"telefono\": \"71234567\"\n}",
+              "raw": "{\n  \"ci\": \"{{uniqueCi}}\",\n  \"nombreCompleto\": \"María Postman actualizada\",\n  \"correo\": \"maria.postman.{{uniqueCi}}@example.com\",\n  \"telefono\": \"70000002\",\n  \"password\": \"PostmanPass123!\"\n}",
               "options": { "raw": { "language": "json" } }
             },
-            "url": "{{baseUrl}}/usuarios/1"
+            "url": "{{baseUrl}}/usuarios/{{usuarioId}}"
           }
         },
         {
-          "name": "Actualizar usuario 1 (PATCH)",
+          "name": "Actualizar usuario creado (PATCH)",
           "request": {
             "method": "PATCH",
             "header": [{ "key": "Content-Type", "value": "application/json" }],
@@ -107,7 +107,7 @@
               "raw": "{\n  \"telefono\": \"71234568\"\n}",
               "options": { "raw": { "language": "json" } }
             },
-            "url": "{{baseUrl}}/usuarios/1"
+            "url": "{{baseUrl}}/usuarios/{{usuarioId}}"
           }
         },
         {

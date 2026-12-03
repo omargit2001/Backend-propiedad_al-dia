@@ -23,10 +23,14 @@ describe("TramitesService", () => {
     oficina: {
       findMany: jest.fn(),
     },
+    $transaction: jest.fn(),
   };
 
   beforeEach(async () => {
     jest.clearAllMocks();
+    prismaMock.$transaction.mockImplementation(
+      (callback: (tx: typeof prismaMock) => unknown) => callback(prismaMock),
+    );
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         TramitesService,

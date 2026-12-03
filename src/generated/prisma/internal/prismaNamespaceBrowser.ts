@@ -70,6 +70,9 @@ export const ModelName = {
   TramiteCompraventa: 'TramiteCompraventa',
   RequisitoCompraventa: 'RequisitoCompraventa',
   MensajeTramite: 'MensajeTramite',
+  Observacion: 'Observacion',
+  Tarea: 'Tarea',
+  Evento: 'Evento',
   Direccion: 'Direccion',
   AuditLog: 'AuditLog'
 } as const
@@ -136,6 +139,8 @@ export const UsuarioScalarFieldEnum = {
   id: 'id',
   email: 'email',
   passwordHash: 'passwordHash',
+  ci: 'ci',
+  nombreCompleto: 'nombreCompleto',
   telefono: 'telefono',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
@@ -338,6 +343,43 @@ export const MensajeTramiteScalarFieldEnum = {
 } as const
 
 export type MensajeTramiteScalarFieldEnum = (typeof MensajeTramiteScalarFieldEnum)[keyof typeof MensajeTramiteScalarFieldEnum]
+
+
+export const ObservacionScalarFieldEnum = {
+  id: 'id',
+  tramiteId: 'tramiteId',
+  autorId: 'autorId',
+  descripcion: 'descripcion',
+  resuelta: 'resuelta',
+  fechaCreacion: 'fechaCreacion',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ObservacionScalarFieldEnum = (typeof ObservacionScalarFieldEnum)[keyof typeof ObservacionScalarFieldEnum]
+
+
+export const TareaScalarFieldEnum = {
+  id: 'id',
+  titulo: 'titulo',
+  descripcion: 'descripcion',
+  completada: 'completada',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type TareaScalarFieldEnum = (typeof TareaScalarFieldEnum)[keyof typeof TareaScalarFieldEnum]
+
+
+export const EventoScalarFieldEnum = {
+  id: 'id',
+  nombre: 'nombre',
+  fecha: 'fecha',
+  ubicacion: 'ubicacion',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type EventoScalarFieldEnum = (typeof EventoScalarFieldEnum)[keyof typeof EventoScalarFieldEnum]
 
 
 export const DireccionScalarFieldEnum = {

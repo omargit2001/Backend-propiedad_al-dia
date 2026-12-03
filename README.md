@@ -227,21 +227,21 @@ GET /api/v1/direcciones/CHQ-SUCRE-CENTRAL/ruta-gps?origenLatitud=-19.0333&origen
 
 `modo` es opcional y acepta `driving` o `foot` (por defecto, `driving`). La respuesta incluye distancia, duración, geometría GeoJSON, pasos de navegación y un enlace de Google Maps. Si OSRM no está disponible o no puede calcular esa ruta, la API devuelve la distancia Haversine, `duracionSegundos: null`, geometría nula y el enlace directo a Google Maps.
 
-El módulo de observaciones valida que el trámite asociado exista, pero las observaciones siguen almacenándose en memoria. Los módulos de tareas y eventos también conservan almacenamiento en memoria y se pierden al reiniciar la API.
+Las observaciones, tareas y eventos se almacenan en PostgreSQL mediante Prisma. El CRUD `/api/v1/observaciones` requiere rol `ADMIN`, valida la existencia del trámite y guarda el autor; las respuestas incluyen su identificador y correo. Las tareas y eventos son recursos compartidos entre usuarios autenticados. Las observaciones propias de compraventas se guardan por separado en la bitácora inmutable del trámite, junto con autor y fecha.
 
-El módulo `/api/v1/usuarios` está **a medio migrar**: `GET /api/v1/usuarios` y `PATCH /api/v1/usuarios/:id/roles` usan PostgreSQL, mientras que `GET/POST/PUT/PATCH/DELETE /api/v1/usuarios/:id` operan sobre un arreglo en memoria.
+Todos los endpoints de `/api/v1/usuarios` usan PostgreSQL y el modelo `Usuario`. El CI y nombre completo son campos opcionales para cuentas registradas mediante autenticación; el alta administrativa requiere CI, nombre, correo y contraseña. Los correos se normalizan y el hash de contraseña se genera con Argon2id. Los usuarios eliminados se desactivan mediante borrado lógico.
 
-Todas las rutas de `/api/v1/usuarios` requieren JWT y rol `ADMIN`, incluida la consulta, creación, modificación y eliminación de usuarios. El registro público se realiza mediante `POST /api/v1/auth/registro`. Las rutas de `direcciones`, `observaciones`, `tareas`, `eventos` y `ubicaciones` requieren JWT; Swagger muestra el candado para estas operaciones. Revisa Swagger para el contrato vigente de cada recurso.
+Todas las rutas de `/api/v1/usuarios` requieren JWT y rol `ADMIN`, incluida la consulta, creación, modificación y eliminación de usuarios. El registro público se realiza mediante `POST /api/v1/auth/registro`. Las rutas de `direcciones`, `tareas`, `eventos` y `ubicaciones` requieren JWT; las de `/api/v1/observaciones` requieren JWT y rol `ADMIN`. Swagger muestra los requisitos de acceso para estas operaciones. Revisa Swagger para el contrato vigente de cada recurso.
 
 ## Trámites de compraventa
 
-El módulo `/api/v1/compraventas` gestiona trámites de transferencia de propiedad en PostgreSQL. Requiere JWT y permisos RBAC; las operaciones se limitan a los trámites del usuario autenticado, excepto para el rol `ADMIN`, que puede consultar y operar sobre todos.
+El módulo `/api/v1/compraventas` gestiona trámites de transferencia de propiedad en PostgreSQL. Requiere JWT y permisos RBAC. Las lecturas globales requieren `compraventas:leer_todos`; el resto de usuarios solo puede consultar sus propios trámites. Las operaciones de escritura conservan sus permisos y restricciones de propiedad; `ADMIN` cuenta con los permisos administrativos del seed.
 
 | Método   | Ruta                                                         | Permiso                      | Descripción                                                                    |
 | -------- | ------------------------------------------------------------ | ---------------------------- | ------------------------------------------------------------------------------ |
 | `POST`   | `/api/v1/compraventas`                                       | `compraventas:crear`         | Crea un trámite propio y sus requisitos; genera un código `DDRR-CV-AAAA-NNNN`  |
-| `GET`    | `/api/v1/compraventas`                                       | `compraventas:leer`          | Lista los trámites propios; `ADMIN` puede consultar todos                      |
-| `GET`    | `/api/v1/compraventas/:id`                                   | `compraventas:leer`          | Obtiene un trámite propio y sus requisitos; `ADMIN` puede consultar cualquiera |
+| `GET`    | `/api/v1/compraventas`                                       | `compraventas:leer`          | Lista los trámites propios; `compraventas:leer_todos` habilita el listado global |
+| `GET`    | `/api/v1/compraventas/:id`                                   | `compraventas:leer`          | Obtiene un trámite propio; `compraventas:leer_todos` habilita lectura global    |
 | `PATCH`  | `/api/v1/compraventas/:id`                                   | `compraventas:actualizar`    | Actualiza arancel, pago u observaciones del trámite propio                     |
 | `PATCH`  | `/api/v1/compraventas/:id/requisitos/:requisitoId/verificar` | `compraventas:actualizar`    | Registra originales, fotocopias y verificación                                 |
 | `PATCH`  | `/api/v1/compraventas/:id/confirmar-preimpresion`            | `compraventas:actualizar`    | Confirma la revisión de la pre-impresión                                       |
@@ -259,6 +259,11 @@ El seed crea o actualiza los roles `ADMIN`, `PROFESIONAL` y `CIUDADANO`. Las esc
 | Método  | Ruta                         | Acceso            | Descripción                                         |
 | ------- | ---------------------------- | ----------------- | --------------------------------------------------- |
 | `GET`   | `/api/v1/usuarios`           | JWT + rol `ADMIN` | Lista usuarios activos y sus roles, sin hashes      |
+| `GET`   | `/api/v1/usuarios/:id`       | JWT + rol `ADMIN` | Consulta un usuario activo sin exponer su hash      |
+| `POST`  | `/api/v1/usuarios`           | JWT + rol `ADMIN` | Crea usuario ciudadano con CI, email y contraseña   |
+| `PUT`   | `/api/v1/usuarios/:id`       | JWT + rol `ADMIN` | Reemplaza datos y contraseña del usuario            |
+| `PATCH` | `/api/v1/usuarios/:id`       | JWT + rol `ADMIN` | Actualiza los campos enviados; contraseña opcional  |
+| `DELETE`| `/api/v1/usuarios/:id`       | JWT + rol `ADMIN` | Desactiva al usuario mediante borrado lógico        |
 | `PATCH` | `/api/v1/usuarios/:id/roles` | JWT + rol `ADMIN` | Reemplaza roles usando `rolesIds` o `codigos`       |
 | `GET`   | `/api/v1/roles`              | JWT + rol `ADMIN` | Lista roles y permisos                              |
 | `PATCH` | `/api/v1/roles/:id/permisos` | JWT + rol `ADMIN` | Reemplaza permisos usando `permisosIds` o `codigos` |
@@ -269,7 +274,16 @@ Los permisos se asocian a los roles mediante la relación explícita `RolPermiso
 
 Todas las rutas de `/api/v1/instituciones` requieren un JWT. Los usuarios autenticados pueden consultar `GET /api/v1/instituciones`; crear una institución con `POST` o eliminarla con `DELETE /api/v1/instituciones/:id` requiere rol `ADMIN`. No se permite eliminar una institución que ya esté asociada a fichas del catálogo.
 
-El borrado de trámites, trámites de compraventa, direcciones, cuentas persistidas y suscripciones es lógico: las filas se conservan con `deletedAt` y se excluyen automáticamente de las consultas normales. La extensión de Prisma registra en `AuditLog` las escrituras (`CREATE`, `UPDATE`, `DELETE` y `RESTORE`), incluyendo el usuario autenticado cuando está disponible y los datos anteriores/nuevos. Los campos sensibles, como hashes de contraseñas y tokens, se redactan en el registro.
+El borrado de trámites, trámites de compraventa, direcciones, cuentas persistidas y suscripciones es lógico: las filas se conservan con `deletedAt` y se excluyen automáticamente de las consultas normales. La extensión de Prisma registra en `AuditLog` las escrituras (`CREATE`, `UPDATE`, `DELETE` y `RESTORE`), incluyendo el usuario autenticado cuando está disponible y los datos anteriores/nuevos. Las mutaciones y sus registros de auditoría se ejecutan dentro de la misma transacción; si no se puede guardar la auditoría, también se revierte la mutación. Los campos sensibles, como hashes de contraseñas y tokens, se redactan en el registro.
+
+### Demostrar quién hizo un cambio
+
+1. Inicia sesión con un usuario de prueba y usa su JWT para crear o editar una tarea, por ejemplo `PATCH /api/v1/tareas/:id`.
+2. Ejecuta `npx prisma studio` y abre el modelo `AuditLog`.
+3. Busca la fila con `entity = Tarea`, el `entityId` devuelto por la API y la acción `CREATE` o `UPDATE`.
+4. Comprueba `userId` y abre la relación `user` para mostrar el correo de la cuenta responsable; `oldData` y `newData` muestran el cambio, con los datos sensibles redactados.
+
+La prueba E2E realiza una creación y una actualización autenticadas, y comprueba que ambas filas de auditoría se relacionan con el usuario que hizo las solicitudes. Las escrituras de registro de usuarios no autenticadas pueden tener `userId = null`, ya que todavía no existe una identidad autenticada en esa petición.
 
 ## `PUT` y `PATCH`
 
@@ -326,3 +340,7 @@ Los e2e comparten la misma configuración global que `main.ts` mediante `src/app
 - Direcciones (IDOR): cada usuario lee su dirección, pero no puede leer, editar ni borrar la de otro, ni verla en su listado.
 - Compraventa completa: crear → verificar los 5 requisitos → avanzar a `INSCRIPCION_RAPIDA` → borrar (soft delete) → `404`.
 - Rate limit: 12 intentos de login seguidos devuelven `401`, no `429`, porque está desactivado en e2e.
+
+
+# Repositorio Git
+## https://github.com/omargit2001/Backend-propiedad_al-dia

@@ -15,7 +15,10 @@ export class UsuariosAdminService {
       where: { deletedAt: null },
       select: {
         id: true,
+        ci: true,
+        nombreCompleto: true,
         email: true,
+        telefono: true,
         createdAt: true,
         roles: {
           select: { id: true, codigo: true, nombre: true },
@@ -46,18 +49,22 @@ export class UsuariosAdminService {
       throw new BadRequestException('Uno o más roles no existen.');
     }
 
-    return this.prisma.usuario.update({
-      where: { id },
-      data: { roles: { set: roles.map(({ id: roleId }) => ({ id: roleId })) } },
-      select: {
-        id: true,
-        email: true,
-        roles: {
-          select: { id: true, codigo: true, nombre: true },
-          orderBy: { id: 'asc' },
+    return this.prisma.$transaction((tx) =>
+      tx.usuario.update({
+        where: { id },
+        data: {
+          roles: { set: roles.map(({ id: roleId }) => ({ id: roleId })) },
         },
-      },
-    });
+        select: {
+          id: true,
+          email: true,
+          roles: {
+            select: { id: true, codigo: true, nombre: true },
+            orderBy: { id: 'asc' },
+          },
+        },
+      }),
+    );
   }
 
   private getRoleSelector(

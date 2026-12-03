@@ -25,15 +25,17 @@ describe('Prisma soft-delete and audit extension', () => {
     deleteMany: jest.fn(),
   };
   const usuario = { ...tramite };
+  const rolPermiso = { findMany: jest.fn() };
   const auditLog = { create: jest.fn() };
   let hook: ExtensionQueryHook['$allModels']['$allOperations'];
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    jest.resetAllMocks();
     const fakeClient = {
       $extends: (extension: unknown) => extension,
       tramite,
       usuario,
+      rolPermiso,
       auditLog,
     };
     const fakeExtensionClient = fakeClient as unknown as PrismaClient;
@@ -135,6 +137,44 @@ describe('Prisma soft-delete and audit extension', () => {
     });
   });
 
+  it('audits the complete result of updates with included relations', async () => {
+    const previous = {
+      id: 40,
+      titulo: 'Anterior',
+      requisitos: [{ id: 3, nombre: 'Documento anterior' }],
+    };
+    const updated = {
+      id: 40,
+      titulo: 'Actualizado',
+      requisitos: [{ id: 4, nombre: 'Documento nuevo' }],
+    };
+    tramite.findMany.mockResolvedValue([previous]);
+    auditLog.create.mockResolvedValue({});
+
+    await hook({
+      model: 'Tramite',
+      operation: 'update',
+      args: {
+        where: { id: 40 },
+        data: { titulo: 'Actualizado' },
+        include: { requisitos: true },
+      },
+      query: jest.fn().mockResolvedValue(updated),
+    });
+
+    expect(tramite.findMany).toHaveBeenCalledWith({
+      where: { id: 40 },
+      take: 1,
+      include: { requisitos: true },
+    });
+    expect(auditLog.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({
+        oldData: previous,
+        newData: updated,
+      }),
+    });
+  });
+
   it('turns deleteMany into one bulk update and audits each affected record', async () => {
     tramite.findMany.mockResolvedValue([
       { id: 20, deletedAt: null },
@@ -215,5 +255,28 @@ describe('Prisma soft-delete and audit extension', () => {
       }),
     );
     expect(auditLog.create).not.toHaveBeenCalled();
+  });
+
+  it('uses stable identifiers when auditing composite-key records', async () => {
+    rolPermiso.findMany.mockResolvedValue([{ rolId: 2, permisoId: 5 }]);
+    auditLog.create.mockResolvedValue({});
+
+    await RequestContext.run(7, () =>
+      hook({
+        model: 'RolPermiso',
+        operation: 'deleteMany',
+        args: { where: { rolId: 2 } },
+        query: jest.fn().mockResolvedValue({ count: 1 }),
+      }),
+    );
+
+    expect(auditLog.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({
+        entity: 'RolPermiso',
+        entityId: '2:5',
+        action: 'DELETE',
+        userId: 7,
+      }),
+    });
   });
 });

@@ -11,7 +11,7 @@ describe("TareasController", () => {
     const module: TestingModule = await Test.createTestingModule({
       controllers: [TareasController],
       providers: [
-        TareasService,
+        { provide: TareasService, useValue: {} },
         { provide: JwtAuthGuard, useValue: { canActivate: jest.fn() } },
         { provide: JwtService, useValue: { verifyAsync: jest.fn() } },
       ],

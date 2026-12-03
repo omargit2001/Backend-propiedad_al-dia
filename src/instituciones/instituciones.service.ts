@@ -19,9 +19,11 @@ export class InstitucionesService {
 
   async create(dto: CreateInstitucionDto) {
     try {
-      return await this.prisma.institucion.create({
-        data: { nombre: dto.nombre },
-      });
+      return await this.prisma.$transaction((tx) =>
+        tx.institucion.create({
+          data: { nombre: dto.nombre },
+        }),
+      );
     } catch (error) {
       if (
         error instanceof Prisma.PrismaClientKnownRequestError &&
@@ -37,7 +39,9 @@ export class InstitucionesService {
 
   async remove(id: number): Promise<void> {
     try {
-      await this.prisma.institucion.delete({ where: { id } });
+      await this.prisma.$transaction((tx) =>
+        tx.institucion.delete({ where: { id } }),
+      );
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError) {
         if (error.code === "P2025") {

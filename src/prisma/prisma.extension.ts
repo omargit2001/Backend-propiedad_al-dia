@@ -72,7 +72,16 @@ function asRecord(value: unknown): DataRecord | null {
 function getId(value: unknown): string | null {
   const record = asRecord(value);
   const id = record?.id ?? record?.anio;
-  return typeof id === 'string' || typeof id === 'number' ? String(id) : null;
+  if (typeof id === 'string' || typeof id === 'number') {
+    return String(id);
+  }
+  if (
+    typeof record?.rolId === 'number' &&
+    typeof record.permisoId === 'number'
+  ) {
+    return `${record.rolId}:${record.permisoId}`;
+  }
+  return null;
 }
 
 function getIdentityWhere(value: unknown): Record<string, unknown> | null {
@@ -85,6 +94,12 @@ function getIdentityWhere(value: unknown): Record<string, unknown> | null {
   }
   if (typeof record.anio === 'number') {
     return { anio: record.anio };
+  }
+  if (
+    typeof record.rolId === 'number' &&
+    typeof record.permisoId === 'number'
+  ) {
+    return { rolId: record.rolId, permisoId: record.permisoId };
   }
   return null;
 }
@@ -179,6 +194,8 @@ export function createPrismaExtension(client: PrismaClient) {
               await delegate.findMany({
                 where,
                 take: 1,
+                ...(queryArgs.select ? { select: queryArgs.select } : {}),
+                ...(queryArgs.include ? { include: queryArgs.include } : {}),
               })
             )[0];
             const now = new Date();
@@ -236,21 +253,19 @@ export function createPrismaExtension(client: PrismaClient) {
 
           if (operation === 'update' || operation === 'upsert') {
             const previous =
-              (await delegate.findMany({ where, take: 1 }))[0] ?? null;
+              (await delegate.findMany({
+                where,
+                take: 1,
+                ...(queryArgs.select ? { select: queryArgs.select } : {}),
+                ...(queryArgs.include ? { include: queryArgs.include } : {}),
+              }))[0] ?? null;
             const result = await query(args);
-            const identity =
-              getIdentityWhere(previous) ??
-              getIdentityWhere(result) ??
-              getIdentityWhere(queryArgs.create);
             const id =
               getId(previous) ??
               getId(result) ??
               getId(queryArgs.create) ??
+              getId(where) ??
               'unknown';
-            const current = identity
-              ? ((await delegate.findMany({ where: identity, take: 1 }))[0] ??
-                result)
-              : result;
             const data =
               operation === 'upsert'
                 ? previous
@@ -266,7 +281,7 @@ export function createPrismaExtension(client: PrismaClient) {
               action,
               id,
               previous,
-              current,
+              result,
             );
             return result;
           }
@@ -280,18 +295,9 @@ export function createPrismaExtension(client: PrismaClient) {
                 (identity): identity is Record<string, unknown> =>
                   identity !== null,
               );
-            const identityKey = identities[0]
-              ? Object.keys(identities[0])[0]
-              : undefined;
-            const ids = identities.map((identity) =>
-              identityKey ? identity[identityKey] : undefined,
-            );
-            const current =
-              identityKey && ids.length
-                ? await delegate.findMany({
-                    where: { [identityKey]: { in: ids } },
-                  })
-                : [];
+            const current = identities.length
+              ? await delegate.findMany({ where: { OR: identities } })
+              : [];
             const currentById = new Map(
               current
                 .map((record) => [getId(record), record] as const)

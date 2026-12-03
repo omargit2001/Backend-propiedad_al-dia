@@ -13,6 +13,7 @@ describe('AuthService', () => {
       findUnique: jest.fn(),
       update: jest.fn(),
     },
+    $transaction: jest.fn(),
   };
   const passwordMock = {
     hashPassword: jest.fn(),
@@ -23,6 +24,9 @@ describe('AuthService', () => {
 
   beforeEach(async () => {
     jest.clearAllMocks();
+    prismaMock.$transaction.mockImplementation(
+      (callback: (tx: typeof prismaMock) => unknown) => callback(prismaMock),
+    );
     passwordMock.needsRehash.mockReturnValue(false);
     const module: TestingModule = await Test.createTestingModule({
       providers: [

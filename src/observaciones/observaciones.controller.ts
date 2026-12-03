@@ -14,13 +14,18 @@ import {
   UseGuards,
 } from "@nestjs/common";
 import { ApiBearerAuth, ApiTags } from "@nestjs/swagger";
+import { CurrentUser } from "../auth/current-user.decorator.js";
+import type { UsuarioAutenticado } from "../auth/interfaces/usuario-autenticado.interface.js";
 import { JwtAuthGuard } from "../auth/jwt-auth.guard.js";
+import { Roles } from "../auth/roles.decorator.js";
+import { RolesGuard } from "../auth/roles.guard.js";
 import { ObservacionesService } from "./observaciones.service";
 import { CreateObservacionDto } from "./dto/create-observacion.dto";
 import { UpdateObservacionDto } from "./dto/update-observacion.dto";
 @ApiTags("Observaciones")
 @ApiBearerAuth()
-@UseGuards(JwtAuthGuard)
+@UseGuards(JwtAuthGuard, RolesGuard)
+@Roles("ADMIN")
 @Controller("observaciones")
 export class ObservacionesController {
   constructor(private readonly obsService: ObservacionesService) {}
@@ -41,8 +46,11 @@ export class ObservacionesController {
 
   @Post()
   @HttpCode(HttpStatus.CREATED)
-  create(@Body() dto: CreateObservacionDto) {
-    return this.obsService.create(dto);
+  create(
+    @Body() dto: CreateObservacionDto,
+    @CurrentUser() usuario: UsuarioAutenticado,
+  ) {
+    return this.obsService.create(dto, usuario.sub);
   }
 
   @Put(":id")

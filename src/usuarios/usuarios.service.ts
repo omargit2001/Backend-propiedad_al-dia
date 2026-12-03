@@ -1,93 +1,180 @@
-import { Injectable, NotFoundException, ConflictException } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import { Prisma } from '../generated/prisma/client.js';
+import { PasswordService } from '../auth/password.service.js';
+import { PrismaService } from '../prisma/prisma.service.js';
 import { CreateUsuarioDto } from './dto/create-usuario.dto';
 import { UpdateUsuarioDto } from './dto/update-usuario.dto';
 
+const usuarioSelect = {
+  id: true,
+  ci: true,
+  nombreCompleto: true,
+  email: true,
+  telefono: true,
+  createdAt: true,
+} satisfies Prisma.UsuarioSelect;
+
+type UsuarioRecord = Prisma.UsuarioGetPayload<{
+  select: typeof usuarioSelect;
+}>;
+
 export interface Usuario {
   id: number;
-  ci: string;
-  nombreCompleto: string;
+  ci: string | null;
+  nombreCompleto: string | null;
   correo: string;
-  telefono?: string;
+  telefono: string | null;
   fechaRegistro: Date;
 }
 
 @Injectable()
 export class UsuariosService {
-  // Simulación de base de datos con un usuario inicial de prueba
-  private usuarios: Usuario[] = [
-    {
-      id: 1,
-      ci: '12345678',
-      nombreCompleto: 'Juan Pérez Choque',
-      correo: 'juan.perez@email.com',
-      telefono: '71234567',
-      fechaRegistro: new Date(),
-    },
-  ];
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly passwordService: PasswordService,
+  ) {}
 
-  private idCounter = 2;
-
-  findAll(): Usuario[] {
-    return this.usuarios;
+  async findAll(): Promise<Usuario[]> {
+    const usuarios = await this.prisma.usuario.findMany({
+      where: { deletedAt: null },
+      select: usuarioSelect,
+      orderBy: { id: 'asc' },
+    });
+    return usuarios.map((usuario) => this.toResponse(usuario));
   }
 
-  findOne(id: number): Usuario {
-    const usuario = this.usuarios.find((u) => u.id === id);
+  async findOne(id: number): Promise<Usuario> {
+    const usuario = await this.prisma.usuario.findFirst({
+      where: { id, deletedAt: null },
+      select: usuarioSelect,
+    });
     if (!usuario) {
-      throw new NotFoundException(`El usuario con ID ${id} no está registrado en el sistema.`);
+      throw new NotFoundException(
+        `El usuario con ID ${id} no está registrado en el sistema.`,
+      );
     }
-    return usuario;
+    return this.toResponse(usuario);
   }
 
-  create(dto: CreateUsuarioDto): Usuario {
-    // Regla de negocio crucial: Evitar que dos personas se registren con el mismo CI
-    const existeCi = this.usuarios.find((u) => u.ci === dto.ci);
-    if (existeCi) {
-      throw new ConflictException(`El documento de identidad (CI) ${dto.ci} ya se encuentra registrado.`);
+  async create(dto: CreateUsuarioDto): Promise<Usuario> {
+    const passwordHash = await this.passwordService.hashPassword(dto.password);
+    try {
+      const usuario = await this.prisma.$transaction((tx) =>
+        tx.usuario.create({
+          data: {
+            ci: dto.ci.trim(),
+            nombreCompleto: dto.nombreCompleto.trim(),
+            email: this.normalizeEmail(dto.correo),
+            telefono: dto.telefono?.trim() || null,
+            passwordHash,
+            roles: { connect: { codigo: 'CIUDADANO' } },
+          },
+          select: usuarioSelect,
+        }),
+      );
+      return this.toResponse(usuario);
+    } catch (error) {
+      this.handlePrismaError(error);
     }
-
-    const nuevoUsuario: Usuario = Object.assign({}, dto, {
-      id: this.idCounter++,
-      fechaRegistro: new Date(),
-    });
-
-    this.usuarios.push(nuevoUsuario);
-    return nuevoUsuario;
   }
 
-  replace(id: number, dto: CreateUsuarioDto): Usuario {
-    const usuario = this.findOne(id);
-    this.assertCiIsAvailable(dto.ci, id);
-    const replacement: Usuario = Object.assign({}, dto, {
+  async replace(id: number, dto: CreateUsuarioDto): Promise<Usuario> {
+    await this.findOne(id);
+    const passwordHash = await this.passwordService.hashPassword(dto.password);
+    try {
+      const usuario = await this.prisma.$transaction((tx) =>
+        tx.usuario.update({
+          where: { id },
+          data: {
+            ci: dto.ci.trim(),
+            nombreCompleto: dto.nombreCompleto.trim(),
+            email: this.normalizeEmail(dto.correo),
+            telefono: dto.telefono?.trim() || null,
+            passwordHash,
+          },
+          select: usuarioSelect,
+        }),
+      );
+      return this.toResponse(usuario);
+    } catch (error) {
+      this.handlePrismaError(error);
+    }
+  }
+
+  async update(id: number, dto: UpdateUsuarioDto): Promise<Usuario> {
+    await this.findOne(id);
+    const data: Prisma.UsuarioUncheckedUpdateInput = {};
+    if (dto.ci !== undefined) data.ci = dto.ci.trim();
+    if (dto.nombreCompleto !== undefined) {
+      data.nombreCompleto = dto.nombreCompleto.trim();
+    }
+    if (dto.correo !== undefined) {
+      data.email = this.normalizeEmail(dto.correo);
+    }
+    if (dto.telefono !== undefined) {
+      data.telefono = dto.telefono.trim() || null;
+    }
+    if (dto.password !== undefined) {
+      data.passwordHash = await this.passwordService.hashPassword(dto.password);
+    }
+
+    try {
+      const usuario = await this.prisma.$transaction((tx) =>
+        tx.usuario.update({
+          where: { id },
+          data,
+          select: usuarioSelect,
+        }),
+      );
+      return this.toResponse(usuario);
+    } catch (error) {
+      this.handlePrismaError(error);
+    }
+  }
+
+  async remove(id: number): Promise<void> {
+    await this.findOne(id);
+    try {
+      await this.prisma.$transaction((tx) =>
+        tx.usuario.delete({ where: { id } }),
+      );
+    } catch (error) {
+      this.handlePrismaError(error);
+    }
+  }
+
+  private toResponse(usuario: UsuarioRecord): Usuario {
+    return {
       id: usuario.id,
-      fechaRegistro: usuario.fechaRegistro,
-    });
-    const index = this.usuarios.findIndex((item) => item.id === id);
-    this.usuarios[index] = replacement;
-    return replacement;
+      ci: usuario.ci,
+      nombreCompleto: usuario.nombreCompleto,
+      correo: usuario.email,
+      telefono: usuario.telefono,
+      fechaRegistro: usuario.createdAt,
+    };
   }
 
-  update(id: number, dto: UpdateUsuarioDto): Usuario {
-    const usuario = this.findOne(id);
-    if (dto.ci !== undefined) {
-      this.assertCiIsAvailable(dto.ci, id);
-    }
-    Object.assign(usuario, dto);
-    return usuario;
+  private normalizeEmail(email: string): string {
+    return email.trim().toLowerCase();
   }
 
-  private assertCiIsAvailable(ci: string, exceptId?: number): void {
-    const existeCi = this.usuarios.some((u) => u.ci === ci && u.id !== exceptId);
-    if (existeCi) {
-      throw new ConflictException(`El documento de identidad (CI) ${ci} ya se encuentra registrado.`);
+  private handlePrismaError(error: unknown): never {
+    if (error instanceof Prisma.PrismaClientKnownRequestError) {
+      if (error.code === 'P2002') {
+        throw new ConflictException(
+          'El CI o correo electrónico ya está registrado.',
+        );
+      }
+      if (error.code === 'P2025') {
+        throw new NotFoundException(
+          'El usuario solicitado no está registrado en el sistema.',
+        );
+      }
     }
-  }
-
-  remove(id: number): void {
-    const index = this.usuarios.findIndex((u) => u.id === id);
-    if (index === -1) {
-      throw new NotFoundException(`No se puede eliminar: el usuario con ID ${id} no existe.`);
-    }
-    this.usuarios.splice(index, 1);
+    throw error;
   }
 }

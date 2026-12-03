@@ -1,10 +1,16 @@
-import { IsString, IsNotEmpty, IsEmail, IsOptional, Length } from 'class-validator';
+import {
+  IsEmail,
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+  Length,
+} from 'class-validator';
 
 export class CreateUsuarioDto {
   @IsString()
   @IsNotEmpty()
   @Length(7, 15, { message: 'El CI debe tener entre 7 y 15 caracteres.' })
-  ci: string; // Cédula de Identidad (Es string porque puede incluir extensiones como LP, SC, etc.)
+  ci: string;
 
   @IsString()
   @IsNotEmpty()
@@ -17,4 +23,9 @@ export class CreateUsuarioDto {
   @IsString()
   @IsOptional()
   telefono?: string;
+
+  @IsString()
+  @IsNotEmpty()
+  @Length(8, 72)
+  password: string;
 }

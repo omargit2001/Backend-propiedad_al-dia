@@ -33,14 +33,16 @@ export class AuthService {
 
     const passwordHash = await this.passwordService.hashPassword(dto.password);
     try {
-      const usuario = await this.prisma.usuario.create({
-        data: {
-          email,
-          passwordHash,
-          roles: { connect: { codigo: 'CIUDADANO' } },
-        },
-        select: { id: true, email: true, createdAt: true },
-      });
+      const usuario = await this.prisma.$transaction((tx) =>
+        tx.usuario.create({
+          data: {
+            email,
+            passwordHash,
+            roles: { connect: { codigo: 'CIUDADANO' } },
+          },
+          select: { id: true, email: true, createdAt: true },
+        }),
+      );
       return {
         mensaje: 'Usuario registrado correctamente.',
         usuario,
@@ -80,10 +82,12 @@ export class AuthService {
       const passwordHash = await this.passwordService.hashPassword(
         dto.password,
       );
-      await this.prisma.usuario.update({
-        where: { id: usuario.id },
-        data: { passwordHash },
-      });
+      await this.prisma.$transaction((tx) =>
+        tx.usuario.update({
+          where: { id: usuario.id },
+          data: { passwordHash },
+        }),
+      );
     }
 
     const access_token = await this.jwtService.signAsync({

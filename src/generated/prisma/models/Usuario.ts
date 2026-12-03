@@ -38,6 +38,8 @@ export type UsuarioMinAggregateOutputType = {
   id: number | null
   email: string | null
   passwordHash: string | null
+  ci: string | null
+  nombreCompleto: string | null
   telefono: string | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -48,6 +50,8 @@ export type UsuarioMaxAggregateOutputType = {
   id: number | null
   email: string | null
   passwordHash: string | null
+  ci: string | null
+  nombreCompleto: string | null
   telefono: string | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -58,6 +62,8 @@ export type UsuarioCountAggregateOutputType = {
   id: number
   email: number
   passwordHash: number
+  ci: number
+  nombreCompleto: number
   telefono: number
   createdAt: number
   updatedAt: number
@@ -78,6 +84,8 @@ export type UsuarioMinAggregateInputType = {
   id?: true
   email?: true
   passwordHash?: true
+  ci?: true
+  nombreCompleto?: true
   telefono?: true
   createdAt?: true
   updatedAt?: true
@@ -88,6 +96,8 @@ export type UsuarioMaxAggregateInputType = {
   id?: true
   email?: true
   passwordHash?: true
+  ci?: true
+  nombreCompleto?: true
   telefono?: true
   createdAt?: true
   updatedAt?: true
@@ -98,6 +108,8 @@ export type UsuarioCountAggregateInputType = {
   id?: true
   email?: true
   passwordHash?: true
+  ci?: true
+  nombreCompleto?: true
   telefono?: true
   createdAt?: true
   updatedAt?: true
@@ -195,6 +207,8 @@ export type UsuarioGroupByOutputType = {
   id: number
   email: string
   passwordHash: string
+  ci: string | null
+  nombreCompleto: string | null
   telefono: string | null
   createdAt: Date
   updatedAt: Date
@@ -228,6 +242,8 @@ export type UsuarioWhereInput = {
   id?: Prisma.IntFilter<"Usuario"> | number
   email?: Prisma.StringFilter<"Usuario"> | string
   passwordHash?: Prisma.StringFilter<"Usuario"> | string
+  ci?: Prisma.StringNullableFilter<"Usuario"> | string | null
+  nombreCompleto?: Prisma.StringNullableFilter<"Usuario"> | string | null
   telefono?: Prisma.StringNullableFilter<"Usuario"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Usuario"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Usuario"> | Date | string
@@ -241,6 +257,7 @@ export type UsuarioWhereInput = {
   perfilProfesional?: Prisma.XOR<Prisma.PerfilProfesionalNullableScalarRelationFilter, Prisma.PerfilProfesionalWhereInput> | null
   pagosRealizados?: Prisma.PagoListRelationFilter
   mensajesBitacora?: Prisma.MensajeTramiteListRelationFilter
+  observaciones?: Prisma.ObservacionListRelationFilter
   auditLogs?: Prisma.AuditLogListRelationFilter
 }
 
@@ -248,6 +265,8 @@ export type UsuarioOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   email?: Prisma.SortOrder
   passwordHash?: Prisma.SortOrder
+  ci?: Prisma.SortOrderInput | Prisma.SortOrder
+  nombreCompleto?: Prisma.SortOrderInput | Prisma.SortOrder
   telefono?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -261,16 +280,19 @@ export type UsuarioOrderByWithRelationInput = {
   perfilProfesional?: Prisma.PerfilProfesionalOrderByWithRelationInput
   pagosRealizados?: Prisma.PagoOrderByRelationAggregateInput
   mensajesBitacora?: Prisma.MensajeTramiteOrderByRelationAggregateInput
+  observaciones?: Prisma.ObservacionOrderByRelationAggregateInput
   auditLogs?: Prisma.AuditLogOrderByRelationAggregateInput
 }
 
 export type UsuarioWhereUniqueInput = Prisma.AtLeast<{
   id?: number
   email?: string
+  ci?: string
   AND?: Prisma.UsuarioWhereInput | Prisma.UsuarioWhereInput[]
   OR?: Prisma.UsuarioWhereInput[]
   NOT?: Prisma.UsuarioWhereInput | Prisma.UsuarioWhereInput[]
   passwordHash?: Prisma.StringFilter<"Usuario"> | string
+  nombreCompleto?: Prisma.StringNullableFilter<"Usuario"> | string | null
   telefono?: Prisma.StringNullableFilter<"Usuario"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Usuario"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Usuario"> | Date | string
@@ -284,13 +306,16 @@ export type UsuarioWhereUniqueInput = Prisma.AtLeast<{
   perfilProfesional?: Prisma.XOR<Prisma.PerfilProfesionalNullableScalarRelationFilter, Prisma.PerfilProfesionalWhereInput> | null
   pagosRealizados?: Prisma.PagoListRelationFilter
   mensajesBitacora?: Prisma.MensajeTramiteListRelationFilter
+  observaciones?: Prisma.ObservacionListRelationFilter
   auditLogs?: Prisma.AuditLogListRelationFilter
-}, "id" | "email">
+}, "id" | "email" | "ci">
 
 export type UsuarioOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   email?: Prisma.SortOrder
   passwordHash?: Prisma.SortOrder
+  ci?: Prisma.SortOrderInput | Prisma.SortOrder
+  nombreCompleto?: Prisma.SortOrderInput | Prisma.SortOrder
   telefono?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -309,6 +334,8 @@ export type UsuarioScalarWhereWithAggregatesInput = {
   id?: Prisma.IntWithAggregatesFilter<"Usuario"> | number
   email?: Prisma.StringWithAggregatesFilter<"Usuario"> | string
   passwordHash?: Prisma.StringWithAggregatesFilter<"Usuario"> | string
+  ci?: Prisma.StringNullableWithAggregatesFilter<"Usuario"> | string | null
+  nombreCompleto?: Prisma.StringNullableWithAggregatesFilter<"Usuario"> | string | null
   telefono?: Prisma.StringNullableWithAggregatesFilter<"Usuario"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Usuario"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Usuario"> | Date | string
@@ -318,6 +345,8 @@ export type UsuarioScalarWhereWithAggregatesInput = {
 export type UsuarioCreateInput = {
   email: string
   passwordHash: string
+  ci?: string | null
+  nombreCompleto?: string | null
   telefono?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -331,6 +360,7 @@ export type UsuarioCreateInput = {
   perfilProfesional?: Prisma.PerfilProfesionalCreateNestedOneWithoutUsuarioInput
   pagosRealizados?: Prisma.PagoCreateNestedManyWithoutUsuarioInput
   mensajesBitacora?: Prisma.MensajeTramiteCreateNestedManyWithoutAutorInput
+  observaciones?: Prisma.ObservacionCreateNestedManyWithoutAutorInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
 }
 
@@ -338,6 +368,8 @@ export type UsuarioUncheckedCreateInput = {
   id?: number
   email: string
   passwordHash: string
+  ci?: string | null
+  nombreCompleto?: string | null
   telefono?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -351,12 +383,15 @@ export type UsuarioUncheckedCreateInput = {
   perfilProfesional?: Prisma.PerfilProfesionalUncheckedCreateNestedOneWithoutUsuarioInput
   pagosRealizados?: Prisma.PagoUncheckedCreateNestedManyWithoutUsuarioInput
   mensajesBitacora?: Prisma.MensajeTramiteUncheckedCreateNestedManyWithoutAutorInput
+  observaciones?: Prisma.ObservacionUncheckedCreateNestedManyWithoutAutorInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UsuarioUpdateInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  ci?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nombreCompleto?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   telefono?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -370,6 +405,7 @@ export type UsuarioUpdateInput = {
   perfilProfesional?: Prisma.PerfilProfesionalUpdateOneWithoutUsuarioNestedInput
   pagosRealizados?: Prisma.PagoUpdateManyWithoutUsuarioNestedInput
   mensajesBitacora?: Prisma.MensajeTramiteUpdateManyWithoutAutorNestedInput
+  observaciones?: Prisma.ObservacionUpdateManyWithoutAutorNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
 }
 
@@ -377,6 +413,8 @@ export type UsuarioUncheckedUpdateInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  ci?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nombreCompleto?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   telefono?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -390,6 +428,7 @@ export type UsuarioUncheckedUpdateInput = {
   perfilProfesional?: Prisma.PerfilProfesionalUncheckedUpdateOneWithoutUsuarioNestedInput
   pagosRealizados?: Prisma.PagoUncheckedUpdateManyWithoutUsuarioNestedInput
   mensajesBitacora?: Prisma.MensajeTramiteUncheckedUpdateManyWithoutAutorNestedInput
+  observaciones?: Prisma.ObservacionUncheckedUpdateManyWithoutAutorNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -397,6 +436,8 @@ export type UsuarioCreateManyInput = {
   id?: number
   email: string
   passwordHash: string
+  ci?: string | null
+  nombreCompleto?: string | null
   telefono?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -406,6 +447,8 @@ export type UsuarioCreateManyInput = {
 export type UsuarioUpdateManyMutationInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  ci?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nombreCompleto?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   telefono?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -416,6 +459,8 @@ export type UsuarioUncheckedUpdateManyInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  ci?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nombreCompleto?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   telefono?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -426,6 +471,8 @@ export type UsuarioCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   email?: Prisma.SortOrder
   passwordHash?: Prisma.SortOrder
+  ci?: Prisma.SortOrder
+  nombreCompleto?: Prisma.SortOrder
   telefono?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -440,6 +487,8 @@ export type UsuarioMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   email?: Prisma.SortOrder
   passwordHash?: Prisma.SortOrder
+  ci?: Prisma.SortOrder
+  nombreCompleto?: Prisma.SortOrder
   telefono?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -450,6 +499,8 @@ export type UsuarioMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   email?: Prisma.SortOrder
   passwordHash?: Prisma.SortOrder
+  ci?: Prisma.SortOrder
+  nombreCompleto?: Prisma.SortOrder
   telefono?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -626,6 +677,20 @@ export type UsuarioUpdateOneRequiredWithoutMensajesBitacoraNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UsuarioUpdateToOneWithWhereWithoutMensajesBitacoraInput, Prisma.UsuarioUpdateWithoutMensajesBitacoraInput>, Prisma.UsuarioUncheckedUpdateWithoutMensajesBitacoraInput>
 }
 
+export type UsuarioCreateNestedOneWithoutObservacionesInput = {
+  create?: Prisma.XOR<Prisma.UsuarioCreateWithoutObservacionesInput, Prisma.UsuarioUncheckedCreateWithoutObservacionesInput>
+  connectOrCreate?: Prisma.UsuarioCreateOrConnectWithoutObservacionesInput
+  connect?: Prisma.UsuarioWhereUniqueInput
+}
+
+export type UsuarioUpdateOneRequiredWithoutObservacionesNestedInput = {
+  create?: Prisma.XOR<Prisma.UsuarioCreateWithoutObservacionesInput, Prisma.UsuarioUncheckedCreateWithoutObservacionesInput>
+  connectOrCreate?: Prisma.UsuarioCreateOrConnectWithoutObservacionesInput
+  upsert?: Prisma.UsuarioUpsertWithoutObservacionesInput
+  connect?: Prisma.UsuarioWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UsuarioUpdateToOneWithWhereWithoutObservacionesInput, Prisma.UsuarioUpdateWithoutObservacionesInput>, Prisma.UsuarioUncheckedUpdateWithoutObservacionesInput>
+}
+
 export type UsuarioCreateNestedOneWithoutDireccionesInput = {
   create?: Prisma.XOR<Prisma.UsuarioCreateWithoutDireccionesInput, Prisma.UsuarioUncheckedCreateWithoutDireccionesInput>
   connectOrCreate?: Prisma.UsuarioCreateOrConnectWithoutDireccionesInput
@@ -661,6 +726,8 @@ export type UsuarioUpdateOneWithoutAuditLogsNestedInput = {
 export type UsuarioCreateWithoutRolesInput = {
   email: string
   passwordHash: string
+  ci?: string | null
+  nombreCompleto?: string | null
   telefono?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -673,6 +740,7 @@ export type UsuarioCreateWithoutRolesInput = {
   perfilProfesional?: Prisma.PerfilProfesionalCreateNestedOneWithoutUsuarioInput
   pagosRealizados?: Prisma.PagoCreateNestedManyWithoutUsuarioInput
   mensajesBitacora?: Prisma.MensajeTramiteCreateNestedManyWithoutAutorInput
+  observaciones?: Prisma.ObservacionCreateNestedManyWithoutAutorInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
 }
 
@@ -680,6 +748,8 @@ export type UsuarioUncheckedCreateWithoutRolesInput = {
   id?: number
   email: string
   passwordHash: string
+  ci?: string | null
+  nombreCompleto?: string | null
   telefono?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -692,6 +762,7 @@ export type UsuarioUncheckedCreateWithoutRolesInput = {
   perfilProfesional?: Prisma.PerfilProfesionalUncheckedCreateNestedOneWithoutUsuarioInput
   pagosRealizados?: Prisma.PagoUncheckedCreateNestedManyWithoutUsuarioInput
   mensajesBitacora?: Prisma.MensajeTramiteUncheckedCreateNestedManyWithoutAutorInput
+  observaciones?: Prisma.ObservacionUncheckedCreateNestedManyWithoutAutorInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -723,6 +794,8 @@ export type UsuarioScalarWhereInput = {
   id?: Prisma.IntFilter<"Usuario"> | number
   email?: Prisma.StringFilter<"Usuario"> | string
   passwordHash?: Prisma.StringFilter<"Usuario"> | string
+  ci?: Prisma.StringNullableFilter<"Usuario"> | string | null
+  nombreCompleto?: Prisma.StringNullableFilter<"Usuario"> | string | null
   telefono?: Prisma.StringNullableFilter<"Usuario"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Usuario"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Usuario"> | Date | string
@@ -732,6 +805,8 @@ export type UsuarioScalarWhereInput = {
 export type UsuarioCreateWithoutPerfilProfesionalInput = {
   email: string
   passwordHash: string
+  ci?: string | null
+  nombreCompleto?: string | null
   telefono?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -744,6 +819,7 @@ export type UsuarioCreateWithoutPerfilProfesionalInput = {
   compraventas?: Prisma.TramiteCompraventaCreateNestedManyWithoutUsuarioInput
   pagosRealizados?: Prisma.PagoCreateNestedManyWithoutUsuarioInput
   mensajesBitacora?: Prisma.MensajeTramiteCreateNestedManyWithoutAutorInput
+  observaciones?: Prisma.ObservacionCreateNestedManyWithoutAutorInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
 }
 
@@ -751,6 +827,8 @@ export type UsuarioUncheckedCreateWithoutPerfilProfesionalInput = {
   id?: number
   email: string
   passwordHash: string
+  ci?: string | null
+  nombreCompleto?: string | null
   telefono?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -763,6 +841,7 @@ export type UsuarioUncheckedCreateWithoutPerfilProfesionalInput = {
   compraventas?: Prisma.TramiteCompraventaUncheckedCreateNestedManyWithoutUsuarioInput
   pagosRealizados?: Prisma.PagoUncheckedCreateNestedManyWithoutUsuarioInput
   mensajesBitacora?: Prisma.MensajeTramiteUncheckedCreateNestedManyWithoutAutorInput
+  observaciones?: Prisma.ObservacionUncheckedCreateNestedManyWithoutAutorInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -785,6 +864,8 @@ export type UsuarioUpdateToOneWithWhereWithoutPerfilProfesionalInput = {
 export type UsuarioUpdateWithoutPerfilProfesionalInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  ci?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nombreCompleto?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   telefono?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -797,6 +878,7 @@ export type UsuarioUpdateWithoutPerfilProfesionalInput = {
   compraventas?: Prisma.TramiteCompraventaUpdateManyWithoutUsuarioNestedInput
   pagosRealizados?: Prisma.PagoUpdateManyWithoutUsuarioNestedInput
   mensajesBitacora?: Prisma.MensajeTramiteUpdateManyWithoutAutorNestedInput
+  observaciones?: Prisma.ObservacionUpdateManyWithoutAutorNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
 }
 
@@ -804,6 +886,8 @@ export type UsuarioUncheckedUpdateWithoutPerfilProfesionalInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  ci?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nombreCompleto?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   telefono?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -816,12 +900,15 @@ export type UsuarioUncheckedUpdateWithoutPerfilProfesionalInput = {
   compraventas?: Prisma.TramiteCompraventaUncheckedUpdateManyWithoutUsuarioNestedInput
   pagosRealizados?: Prisma.PagoUncheckedUpdateManyWithoutUsuarioNestedInput
   mensajesBitacora?: Prisma.MensajeTramiteUncheckedUpdateManyWithoutAutorNestedInput
+  observaciones?: Prisma.ObservacionUncheckedUpdateManyWithoutAutorNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UsuarioCreateWithoutSuscripcionInput = {
   email: string
   passwordHash: string
+  ci?: string | null
+  nombreCompleto?: string | null
   telefono?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -834,6 +921,7 @@ export type UsuarioCreateWithoutSuscripcionInput = {
   perfilProfesional?: Prisma.PerfilProfesionalCreateNestedOneWithoutUsuarioInput
   pagosRealizados?: Prisma.PagoCreateNestedManyWithoutUsuarioInput
   mensajesBitacora?: Prisma.MensajeTramiteCreateNestedManyWithoutAutorInput
+  observaciones?: Prisma.ObservacionCreateNestedManyWithoutAutorInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
 }
 
@@ -841,6 +929,8 @@ export type UsuarioUncheckedCreateWithoutSuscripcionInput = {
   id?: number
   email: string
   passwordHash: string
+  ci?: string | null
+  nombreCompleto?: string | null
   telefono?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -853,6 +943,7 @@ export type UsuarioUncheckedCreateWithoutSuscripcionInput = {
   perfilProfesional?: Prisma.PerfilProfesionalUncheckedCreateNestedOneWithoutUsuarioInput
   pagosRealizados?: Prisma.PagoUncheckedCreateNestedManyWithoutUsuarioInput
   mensajesBitacora?: Prisma.MensajeTramiteUncheckedCreateNestedManyWithoutAutorInput
+  observaciones?: Prisma.ObservacionUncheckedCreateNestedManyWithoutAutorInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -875,6 +966,8 @@ export type UsuarioUpdateToOneWithWhereWithoutSuscripcionInput = {
 export type UsuarioUpdateWithoutSuscripcionInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  ci?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nombreCompleto?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   telefono?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -887,6 +980,7 @@ export type UsuarioUpdateWithoutSuscripcionInput = {
   perfilProfesional?: Prisma.PerfilProfesionalUpdateOneWithoutUsuarioNestedInput
   pagosRealizados?: Prisma.PagoUpdateManyWithoutUsuarioNestedInput
   mensajesBitacora?: Prisma.MensajeTramiteUpdateManyWithoutAutorNestedInput
+  observaciones?: Prisma.ObservacionUpdateManyWithoutAutorNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
 }
 
@@ -894,6 +988,8 @@ export type UsuarioUncheckedUpdateWithoutSuscripcionInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  ci?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nombreCompleto?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   telefono?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -906,12 +1002,15 @@ export type UsuarioUncheckedUpdateWithoutSuscripcionInput = {
   perfilProfesional?: Prisma.PerfilProfesionalUncheckedUpdateOneWithoutUsuarioNestedInput
   pagosRealizados?: Prisma.PagoUncheckedUpdateManyWithoutUsuarioNestedInput
   mensajesBitacora?: Prisma.MensajeTramiteUncheckedUpdateManyWithoutAutorNestedInput
+  observaciones?: Prisma.ObservacionUncheckedUpdateManyWithoutAutorNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UsuarioCreateWithoutPagosRealizadosInput = {
   email: string
   passwordHash: string
+  ci?: string | null
+  nombreCompleto?: string | null
   telefono?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -924,6 +1023,7 @@ export type UsuarioCreateWithoutPagosRealizadosInput = {
   compraventas?: Prisma.TramiteCompraventaCreateNestedManyWithoutUsuarioInput
   perfilProfesional?: Prisma.PerfilProfesionalCreateNestedOneWithoutUsuarioInput
   mensajesBitacora?: Prisma.MensajeTramiteCreateNestedManyWithoutAutorInput
+  observaciones?: Prisma.ObservacionCreateNestedManyWithoutAutorInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
 }
 
@@ -931,6 +1031,8 @@ export type UsuarioUncheckedCreateWithoutPagosRealizadosInput = {
   id?: number
   email: string
   passwordHash: string
+  ci?: string | null
+  nombreCompleto?: string | null
   telefono?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -943,6 +1045,7 @@ export type UsuarioUncheckedCreateWithoutPagosRealizadosInput = {
   compraventas?: Prisma.TramiteCompraventaUncheckedCreateNestedManyWithoutUsuarioInput
   perfilProfesional?: Prisma.PerfilProfesionalUncheckedCreateNestedOneWithoutUsuarioInput
   mensajesBitacora?: Prisma.MensajeTramiteUncheckedCreateNestedManyWithoutAutorInput
+  observaciones?: Prisma.ObservacionUncheckedCreateNestedManyWithoutAutorInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -965,6 +1068,8 @@ export type UsuarioUpdateToOneWithWhereWithoutPagosRealizadosInput = {
 export type UsuarioUpdateWithoutPagosRealizadosInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  ci?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nombreCompleto?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   telefono?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -977,6 +1082,7 @@ export type UsuarioUpdateWithoutPagosRealizadosInput = {
   compraventas?: Prisma.TramiteCompraventaUpdateManyWithoutUsuarioNestedInput
   perfilProfesional?: Prisma.PerfilProfesionalUpdateOneWithoutUsuarioNestedInput
   mensajesBitacora?: Prisma.MensajeTramiteUpdateManyWithoutAutorNestedInput
+  observaciones?: Prisma.ObservacionUpdateManyWithoutAutorNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
 }
 
@@ -984,6 +1090,8 @@ export type UsuarioUncheckedUpdateWithoutPagosRealizadosInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  ci?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nombreCompleto?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   telefono?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -996,12 +1104,15 @@ export type UsuarioUncheckedUpdateWithoutPagosRealizadosInput = {
   compraventas?: Prisma.TramiteCompraventaUncheckedUpdateManyWithoutUsuarioNestedInput
   perfilProfesional?: Prisma.PerfilProfesionalUncheckedUpdateOneWithoutUsuarioNestedInput
   mensajesBitacora?: Prisma.MensajeTramiteUncheckedUpdateManyWithoutAutorNestedInput
+  observaciones?: Prisma.ObservacionUncheckedUpdateManyWithoutAutorNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UsuarioCreateWithoutTramitesComoClienteInput = {
   email: string
   passwordHash: string
+  ci?: string | null
+  nombreCompleto?: string | null
   telefono?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1014,6 +1125,7 @@ export type UsuarioCreateWithoutTramitesComoClienteInput = {
   perfilProfesional?: Prisma.PerfilProfesionalCreateNestedOneWithoutUsuarioInput
   pagosRealizados?: Prisma.PagoCreateNestedManyWithoutUsuarioInput
   mensajesBitacora?: Prisma.MensajeTramiteCreateNestedManyWithoutAutorInput
+  observaciones?: Prisma.ObservacionCreateNestedManyWithoutAutorInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
 }
 
@@ -1021,6 +1133,8 @@ export type UsuarioUncheckedCreateWithoutTramitesComoClienteInput = {
   id?: number
   email: string
   passwordHash: string
+  ci?: string | null
+  nombreCompleto?: string | null
   telefono?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1033,6 +1147,7 @@ export type UsuarioUncheckedCreateWithoutTramitesComoClienteInput = {
   perfilProfesional?: Prisma.PerfilProfesionalUncheckedCreateNestedOneWithoutUsuarioInput
   pagosRealizados?: Prisma.PagoUncheckedCreateNestedManyWithoutUsuarioInput
   mensajesBitacora?: Prisma.MensajeTramiteUncheckedCreateNestedManyWithoutAutorInput
+  observaciones?: Prisma.ObservacionUncheckedCreateNestedManyWithoutAutorInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -1044,6 +1159,8 @@ export type UsuarioCreateOrConnectWithoutTramitesComoClienteInput = {
 export type UsuarioCreateWithoutTramitesComoTramitadorInput = {
   email: string
   passwordHash: string
+  ci?: string | null
+  nombreCompleto?: string | null
   telefono?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1056,6 +1173,7 @@ export type UsuarioCreateWithoutTramitesComoTramitadorInput = {
   perfilProfesional?: Prisma.PerfilProfesionalCreateNestedOneWithoutUsuarioInput
   pagosRealizados?: Prisma.PagoCreateNestedManyWithoutUsuarioInput
   mensajesBitacora?: Prisma.MensajeTramiteCreateNestedManyWithoutAutorInput
+  observaciones?: Prisma.ObservacionCreateNestedManyWithoutAutorInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
 }
 
@@ -1063,6 +1181,8 @@ export type UsuarioUncheckedCreateWithoutTramitesComoTramitadorInput = {
   id?: number
   email: string
   passwordHash: string
+  ci?: string | null
+  nombreCompleto?: string | null
   telefono?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1075,6 +1195,7 @@ export type UsuarioUncheckedCreateWithoutTramitesComoTramitadorInput = {
   perfilProfesional?: Prisma.PerfilProfesionalUncheckedCreateNestedOneWithoutUsuarioInput
   pagosRealizados?: Prisma.PagoUncheckedCreateNestedManyWithoutUsuarioInput
   mensajesBitacora?: Prisma.MensajeTramiteUncheckedCreateNestedManyWithoutAutorInput
+  observaciones?: Prisma.ObservacionUncheckedCreateNestedManyWithoutAutorInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -1097,6 +1218,8 @@ export type UsuarioUpdateToOneWithWhereWithoutTramitesComoClienteInput = {
 export type UsuarioUpdateWithoutTramitesComoClienteInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  ci?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nombreCompleto?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   telefono?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1109,6 +1232,7 @@ export type UsuarioUpdateWithoutTramitesComoClienteInput = {
   perfilProfesional?: Prisma.PerfilProfesionalUpdateOneWithoutUsuarioNestedInput
   pagosRealizados?: Prisma.PagoUpdateManyWithoutUsuarioNestedInput
   mensajesBitacora?: Prisma.MensajeTramiteUpdateManyWithoutAutorNestedInput
+  observaciones?: Prisma.ObservacionUpdateManyWithoutAutorNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
 }
 
@@ -1116,6 +1240,8 @@ export type UsuarioUncheckedUpdateWithoutTramitesComoClienteInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  ci?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nombreCompleto?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   telefono?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1128,6 +1254,7 @@ export type UsuarioUncheckedUpdateWithoutTramitesComoClienteInput = {
   perfilProfesional?: Prisma.PerfilProfesionalUncheckedUpdateOneWithoutUsuarioNestedInput
   pagosRealizados?: Prisma.PagoUncheckedUpdateManyWithoutUsuarioNestedInput
   mensajesBitacora?: Prisma.MensajeTramiteUncheckedUpdateManyWithoutAutorNestedInput
+  observaciones?: Prisma.ObservacionUncheckedUpdateManyWithoutAutorNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -1145,6 +1272,8 @@ export type UsuarioUpdateToOneWithWhereWithoutTramitesComoTramitadorInput = {
 export type UsuarioUpdateWithoutTramitesComoTramitadorInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  ci?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nombreCompleto?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   telefono?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1157,6 +1286,7 @@ export type UsuarioUpdateWithoutTramitesComoTramitadorInput = {
   perfilProfesional?: Prisma.PerfilProfesionalUpdateOneWithoutUsuarioNestedInput
   pagosRealizados?: Prisma.PagoUpdateManyWithoutUsuarioNestedInput
   mensajesBitacora?: Prisma.MensajeTramiteUpdateManyWithoutAutorNestedInput
+  observaciones?: Prisma.ObservacionUpdateManyWithoutAutorNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
 }
 
@@ -1164,6 +1294,8 @@ export type UsuarioUncheckedUpdateWithoutTramitesComoTramitadorInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  ci?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nombreCompleto?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   telefono?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1176,12 +1308,15 @@ export type UsuarioUncheckedUpdateWithoutTramitesComoTramitadorInput = {
   perfilProfesional?: Prisma.PerfilProfesionalUncheckedUpdateOneWithoutUsuarioNestedInput
   pagosRealizados?: Prisma.PagoUncheckedUpdateManyWithoutUsuarioNestedInput
   mensajesBitacora?: Prisma.MensajeTramiteUncheckedUpdateManyWithoutAutorNestedInput
+  observaciones?: Prisma.ObservacionUncheckedUpdateManyWithoutAutorNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UsuarioCreateWithoutCompraventasInput = {
   email: string
   passwordHash: string
+  ci?: string | null
+  nombreCompleto?: string | null
   telefono?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1194,6 +1329,7 @@ export type UsuarioCreateWithoutCompraventasInput = {
   perfilProfesional?: Prisma.PerfilProfesionalCreateNestedOneWithoutUsuarioInput
   pagosRealizados?: Prisma.PagoCreateNestedManyWithoutUsuarioInput
   mensajesBitacora?: Prisma.MensajeTramiteCreateNestedManyWithoutAutorInput
+  observaciones?: Prisma.ObservacionCreateNestedManyWithoutAutorInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
 }
 
@@ -1201,6 +1337,8 @@ export type UsuarioUncheckedCreateWithoutCompraventasInput = {
   id?: number
   email: string
   passwordHash: string
+  ci?: string | null
+  nombreCompleto?: string | null
   telefono?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1213,6 +1351,7 @@ export type UsuarioUncheckedCreateWithoutCompraventasInput = {
   perfilProfesional?: Prisma.PerfilProfesionalUncheckedCreateNestedOneWithoutUsuarioInput
   pagosRealizados?: Prisma.PagoUncheckedCreateNestedManyWithoutUsuarioInput
   mensajesBitacora?: Prisma.MensajeTramiteUncheckedCreateNestedManyWithoutAutorInput
+  observaciones?: Prisma.ObservacionUncheckedCreateNestedManyWithoutAutorInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -1235,6 +1374,8 @@ export type UsuarioUpdateToOneWithWhereWithoutCompraventasInput = {
 export type UsuarioUpdateWithoutCompraventasInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  ci?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nombreCompleto?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   telefono?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1247,6 +1388,7 @@ export type UsuarioUpdateWithoutCompraventasInput = {
   perfilProfesional?: Prisma.PerfilProfesionalUpdateOneWithoutUsuarioNestedInput
   pagosRealizados?: Prisma.PagoUpdateManyWithoutUsuarioNestedInput
   mensajesBitacora?: Prisma.MensajeTramiteUpdateManyWithoutAutorNestedInput
+  observaciones?: Prisma.ObservacionUpdateManyWithoutAutorNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
 }
 
@@ -1254,6 +1396,8 @@ export type UsuarioUncheckedUpdateWithoutCompraventasInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  ci?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nombreCompleto?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   telefono?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1266,12 +1410,15 @@ export type UsuarioUncheckedUpdateWithoutCompraventasInput = {
   perfilProfesional?: Prisma.PerfilProfesionalUncheckedUpdateOneWithoutUsuarioNestedInput
   pagosRealizados?: Prisma.PagoUncheckedUpdateManyWithoutUsuarioNestedInput
   mensajesBitacora?: Prisma.MensajeTramiteUncheckedUpdateManyWithoutAutorNestedInput
+  observaciones?: Prisma.ObservacionUncheckedUpdateManyWithoutAutorNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UsuarioCreateWithoutMensajesBitacoraInput = {
   email: string
   passwordHash: string
+  ci?: string | null
+  nombreCompleto?: string | null
   telefono?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1284,6 +1431,7 @@ export type UsuarioCreateWithoutMensajesBitacoraInput = {
   compraventas?: Prisma.TramiteCompraventaCreateNestedManyWithoutUsuarioInput
   perfilProfesional?: Prisma.PerfilProfesionalCreateNestedOneWithoutUsuarioInput
   pagosRealizados?: Prisma.PagoCreateNestedManyWithoutUsuarioInput
+  observaciones?: Prisma.ObservacionCreateNestedManyWithoutAutorInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
 }
 
@@ -1291,6 +1439,8 @@ export type UsuarioUncheckedCreateWithoutMensajesBitacoraInput = {
   id?: number
   email: string
   passwordHash: string
+  ci?: string | null
+  nombreCompleto?: string | null
   telefono?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1303,6 +1453,7 @@ export type UsuarioUncheckedCreateWithoutMensajesBitacoraInput = {
   compraventas?: Prisma.TramiteCompraventaUncheckedCreateNestedManyWithoutUsuarioInput
   perfilProfesional?: Prisma.PerfilProfesionalUncheckedCreateNestedOneWithoutUsuarioInput
   pagosRealizados?: Prisma.PagoUncheckedCreateNestedManyWithoutUsuarioInput
+  observaciones?: Prisma.ObservacionUncheckedCreateNestedManyWithoutAutorInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -1325,6 +1476,8 @@ export type UsuarioUpdateToOneWithWhereWithoutMensajesBitacoraInput = {
 export type UsuarioUpdateWithoutMensajesBitacoraInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  ci?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nombreCompleto?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   telefono?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1337,6 +1490,7 @@ export type UsuarioUpdateWithoutMensajesBitacoraInput = {
   compraventas?: Prisma.TramiteCompraventaUpdateManyWithoutUsuarioNestedInput
   perfilProfesional?: Prisma.PerfilProfesionalUpdateOneWithoutUsuarioNestedInput
   pagosRealizados?: Prisma.PagoUpdateManyWithoutUsuarioNestedInput
+  observaciones?: Prisma.ObservacionUpdateManyWithoutAutorNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
 }
 
@@ -1344,6 +1498,8 @@ export type UsuarioUncheckedUpdateWithoutMensajesBitacoraInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  ci?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nombreCompleto?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   telefono?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1356,12 +1512,117 @@ export type UsuarioUncheckedUpdateWithoutMensajesBitacoraInput = {
   compraventas?: Prisma.TramiteCompraventaUncheckedUpdateManyWithoutUsuarioNestedInput
   perfilProfesional?: Prisma.PerfilProfesionalUncheckedUpdateOneWithoutUsuarioNestedInput
   pagosRealizados?: Prisma.PagoUncheckedUpdateManyWithoutUsuarioNestedInput
+  observaciones?: Prisma.ObservacionUncheckedUpdateManyWithoutAutorNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UsuarioCreateWithoutObservacionesInput = {
+  email: string
+  passwordHash: string
+  ci?: string | null
+  nombreCompleto?: string | null
+  telefono?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  roles?: Prisma.RolCreateNestedManyWithoutUsuariosInput
+  direcciones?: Prisma.DireccionCreateNestedManyWithoutUsuarioInput
+  suscripcion?: Prisma.SuscripcionCreateNestedOneWithoutUsuarioInput
+  tramitesComoCliente?: Prisma.TramiteCreateNestedManyWithoutClienteInput
+  tramitesComoTramitador?: Prisma.TramiteCreateNestedManyWithoutTramitadorInput
+  compraventas?: Prisma.TramiteCompraventaCreateNestedManyWithoutUsuarioInput
+  perfilProfesional?: Prisma.PerfilProfesionalCreateNestedOneWithoutUsuarioInput
+  pagosRealizados?: Prisma.PagoCreateNestedManyWithoutUsuarioInput
+  mensajesBitacora?: Prisma.MensajeTramiteCreateNestedManyWithoutAutorInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
+}
+
+export type UsuarioUncheckedCreateWithoutObservacionesInput = {
+  id?: number
+  email: string
+  passwordHash: string
+  ci?: string | null
+  nombreCompleto?: string | null
+  telefono?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  roles?: Prisma.RolUncheckedCreateNestedManyWithoutUsuariosInput
+  direcciones?: Prisma.DireccionUncheckedCreateNestedManyWithoutUsuarioInput
+  suscripcion?: Prisma.SuscripcionUncheckedCreateNestedOneWithoutUsuarioInput
+  tramitesComoCliente?: Prisma.TramiteUncheckedCreateNestedManyWithoutClienteInput
+  tramitesComoTramitador?: Prisma.TramiteUncheckedCreateNestedManyWithoutTramitadorInput
+  compraventas?: Prisma.TramiteCompraventaUncheckedCreateNestedManyWithoutUsuarioInput
+  perfilProfesional?: Prisma.PerfilProfesionalUncheckedCreateNestedOneWithoutUsuarioInput
+  pagosRealizados?: Prisma.PagoUncheckedCreateNestedManyWithoutUsuarioInput
+  mensajesBitacora?: Prisma.MensajeTramiteUncheckedCreateNestedManyWithoutAutorInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UsuarioCreateOrConnectWithoutObservacionesInput = {
+  where: Prisma.UsuarioWhereUniqueInput
+  create: Prisma.XOR<Prisma.UsuarioCreateWithoutObservacionesInput, Prisma.UsuarioUncheckedCreateWithoutObservacionesInput>
+}
+
+export type UsuarioUpsertWithoutObservacionesInput = {
+  update: Prisma.XOR<Prisma.UsuarioUpdateWithoutObservacionesInput, Prisma.UsuarioUncheckedUpdateWithoutObservacionesInput>
+  create: Prisma.XOR<Prisma.UsuarioCreateWithoutObservacionesInput, Prisma.UsuarioUncheckedCreateWithoutObservacionesInput>
+  where?: Prisma.UsuarioWhereInput
+}
+
+export type UsuarioUpdateToOneWithWhereWithoutObservacionesInput = {
+  where?: Prisma.UsuarioWhereInput
+  data: Prisma.XOR<Prisma.UsuarioUpdateWithoutObservacionesInput, Prisma.UsuarioUncheckedUpdateWithoutObservacionesInput>
+}
+
+export type UsuarioUpdateWithoutObservacionesInput = {
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  ci?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nombreCompleto?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  telefono?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  roles?: Prisma.RolUpdateManyWithoutUsuariosNestedInput
+  direcciones?: Prisma.DireccionUpdateManyWithoutUsuarioNestedInput
+  suscripcion?: Prisma.SuscripcionUpdateOneWithoutUsuarioNestedInput
+  tramitesComoCliente?: Prisma.TramiteUpdateManyWithoutClienteNestedInput
+  tramitesComoTramitador?: Prisma.TramiteUpdateManyWithoutTramitadorNestedInput
+  compraventas?: Prisma.TramiteCompraventaUpdateManyWithoutUsuarioNestedInput
+  perfilProfesional?: Prisma.PerfilProfesionalUpdateOneWithoutUsuarioNestedInput
+  pagosRealizados?: Prisma.PagoUpdateManyWithoutUsuarioNestedInput
+  mensajesBitacora?: Prisma.MensajeTramiteUpdateManyWithoutAutorNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
+}
+
+export type UsuarioUncheckedUpdateWithoutObservacionesInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  ci?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nombreCompleto?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  telefono?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  roles?: Prisma.RolUncheckedUpdateManyWithoutUsuariosNestedInput
+  direcciones?: Prisma.DireccionUncheckedUpdateManyWithoutUsuarioNestedInput
+  suscripcion?: Prisma.SuscripcionUncheckedUpdateOneWithoutUsuarioNestedInput
+  tramitesComoCliente?: Prisma.TramiteUncheckedUpdateManyWithoutClienteNestedInput
+  tramitesComoTramitador?: Prisma.TramiteUncheckedUpdateManyWithoutTramitadorNestedInput
+  compraventas?: Prisma.TramiteCompraventaUncheckedUpdateManyWithoutUsuarioNestedInput
+  perfilProfesional?: Prisma.PerfilProfesionalUncheckedUpdateOneWithoutUsuarioNestedInput
+  pagosRealizados?: Prisma.PagoUncheckedUpdateManyWithoutUsuarioNestedInput
+  mensajesBitacora?: Prisma.MensajeTramiteUncheckedUpdateManyWithoutAutorNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UsuarioCreateWithoutDireccionesInput = {
   email: string
   passwordHash: string
+  ci?: string | null
+  nombreCompleto?: string | null
   telefono?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1374,6 +1635,7 @@ export type UsuarioCreateWithoutDireccionesInput = {
   perfilProfesional?: Prisma.PerfilProfesionalCreateNestedOneWithoutUsuarioInput
   pagosRealizados?: Prisma.PagoCreateNestedManyWithoutUsuarioInput
   mensajesBitacora?: Prisma.MensajeTramiteCreateNestedManyWithoutAutorInput
+  observaciones?: Prisma.ObservacionCreateNestedManyWithoutAutorInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
 }
 
@@ -1381,6 +1643,8 @@ export type UsuarioUncheckedCreateWithoutDireccionesInput = {
   id?: number
   email: string
   passwordHash: string
+  ci?: string | null
+  nombreCompleto?: string | null
   telefono?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1393,6 +1657,7 @@ export type UsuarioUncheckedCreateWithoutDireccionesInput = {
   perfilProfesional?: Prisma.PerfilProfesionalUncheckedCreateNestedOneWithoutUsuarioInput
   pagosRealizados?: Prisma.PagoUncheckedCreateNestedManyWithoutUsuarioInput
   mensajesBitacora?: Prisma.MensajeTramiteUncheckedCreateNestedManyWithoutAutorInput
+  observaciones?: Prisma.ObservacionUncheckedCreateNestedManyWithoutAutorInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -1415,6 +1680,8 @@ export type UsuarioUpdateToOneWithWhereWithoutDireccionesInput = {
 export type UsuarioUpdateWithoutDireccionesInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  ci?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nombreCompleto?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   telefono?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1427,6 +1694,7 @@ export type UsuarioUpdateWithoutDireccionesInput = {
   perfilProfesional?: Prisma.PerfilProfesionalUpdateOneWithoutUsuarioNestedInput
   pagosRealizados?: Prisma.PagoUpdateManyWithoutUsuarioNestedInput
   mensajesBitacora?: Prisma.MensajeTramiteUpdateManyWithoutAutorNestedInput
+  observaciones?: Prisma.ObservacionUpdateManyWithoutAutorNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
 }
 
@@ -1434,6 +1702,8 @@ export type UsuarioUncheckedUpdateWithoutDireccionesInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  ci?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nombreCompleto?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   telefono?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1446,12 +1716,15 @@ export type UsuarioUncheckedUpdateWithoutDireccionesInput = {
   perfilProfesional?: Prisma.PerfilProfesionalUncheckedUpdateOneWithoutUsuarioNestedInput
   pagosRealizados?: Prisma.PagoUncheckedUpdateManyWithoutUsuarioNestedInput
   mensajesBitacora?: Prisma.MensajeTramiteUncheckedUpdateManyWithoutAutorNestedInput
+  observaciones?: Prisma.ObservacionUncheckedUpdateManyWithoutAutorNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UsuarioCreateWithoutAuditLogsInput = {
   email: string
   passwordHash: string
+  ci?: string | null
+  nombreCompleto?: string | null
   telefono?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1465,12 +1738,15 @@ export type UsuarioCreateWithoutAuditLogsInput = {
   perfilProfesional?: Prisma.PerfilProfesionalCreateNestedOneWithoutUsuarioInput
   pagosRealizados?: Prisma.PagoCreateNestedManyWithoutUsuarioInput
   mensajesBitacora?: Prisma.MensajeTramiteCreateNestedManyWithoutAutorInput
+  observaciones?: Prisma.ObservacionCreateNestedManyWithoutAutorInput
 }
 
 export type UsuarioUncheckedCreateWithoutAuditLogsInput = {
   id?: number
   email: string
   passwordHash: string
+  ci?: string | null
+  nombreCompleto?: string | null
   telefono?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1484,6 +1760,7 @@ export type UsuarioUncheckedCreateWithoutAuditLogsInput = {
   perfilProfesional?: Prisma.PerfilProfesionalUncheckedCreateNestedOneWithoutUsuarioInput
   pagosRealizados?: Prisma.PagoUncheckedCreateNestedManyWithoutUsuarioInput
   mensajesBitacora?: Prisma.MensajeTramiteUncheckedCreateNestedManyWithoutAutorInput
+  observaciones?: Prisma.ObservacionUncheckedCreateNestedManyWithoutAutorInput
 }
 
 export type UsuarioCreateOrConnectWithoutAuditLogsInput = {
@@ -1505,6 +1782,8 @@ export type UsuarioUpdateToOneWithWhereWithoutAuditLogsInput = {
 export type UsuarioUpdateWithoutAuditLogsInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  ci?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nombreCompleto?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   telefono?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1518,12 +1797,15 @@ export type UsuarioUpdateWithoutAuditLogsInput = {
   perfilProfesional?: Prisma.PerfilProfesionalUpdateOneWithoutUsuarioNestedInput
   pagosRealizados?: Prisma.PagoUpdateManyWithoutUsuarioNestedInput
   mensajesBitacora?: Prisma.MensajeTramiteUpdateManyWithoutAutorNestedInput
+  observaciones?: Prisma.ObservacionUpdateManyWithoutAutorNestedInput
 }
 
 export type UsuarioUncheckedUpdateWithoutAuditLogsInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  ci?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nombreCompleto?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   telefono?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1537,11 +1819,14 @@ export type UsuarioUncheckedUpdateWithoutAuditLogsInput = {
   perfilProfesional?: Prisma.PerfilProfesionalUncheckedUpdateOneWithoutUsuarioNestedInput
   pagosRealizados?: Prisma.PagoUncheckedUpdateManyWithoutUsuarioNestedInput
   mensajesBitacora?: Prisma.MensajeTramiteUncheckedUpdateManyWithoutAutorNestedInput
+  observaciones?: Prisma.ObservacionUncheckedUpdateManyWithoutAutorNestedInput
 }
 
 export type UsuarioUpdateWithoutRolesInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  ci?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nombreCompleto?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   telefono?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1554,6 +1839,7 @@ export type UsuarioUpdateWithoutRolesInput = {
   perfilProfesional?: Prisma.PerfilProfesionalUpdateOneWithoutUsuarioNestedInput
   pagosRealizados?: Prisma.PagoUpdateManyWithoutUsuarioNestedInput
   mensajesBitacora?: Prisma.MensajeTramiteUpdateManyWithoutAutorNestedInput
+  observaciones?: Prisma.ObservacionUpdateManyWithoutAutorNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
 }
 
@@ -1561,6 +1847,8 @@ export type UsuarioUncheckedUpdateWithoutRolesInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  ci?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nombreCompleto?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   telefono?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1573,6 +1861,7 @@ export type UsuarioUncheckedUpdateWithoutRolesInput = {
   perfilProfesional?: Prisma.PerfilProfesionalUncheckedUpdateOneWithoutUsuarioNestedInput
   pagosRealizados?: Prisma.PagoUncheckedUpdateManyWithoutUsuarioNestedInput
   mensajesBitacora?: Prisma.MensajeTramiteUncheckedUpdateManyWithoutAutorNestedInput
+  observaciones?: Prisma.ObservacionUncheckedUpdateManyWithoutAutorNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -1580,6 +1869,8 @@ export type UsuarioUncheckedUpdateManyWithoutRolesInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  ci?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nombreCompleto?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   telefono?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1599,6 +1890,7 @@ export type UsuarioCountOutputType = {
   compraventas: number
   pagosRealizados: number
   mensajesBitacora: number
+  observaciones: number
   auditLogs: number
 }
 
@@ -1610,6 +1902,7 @@ export type UsuarioCountOutputTypeSelect<ExtArgs extends runtime.Types.Extension
   compraventas?: boolean | UsuarioCountOutputTypeCountCompraventasArgs
   pagosRealizados?: boolean | UsuarioCountOutputTypeCountPagosRealizadosArgs
   mensajesBitacora?: boolean | UsuarioCountOutputTypeCountMensajesBitacoraArgs
+  observaciones?: boolean | UsuarioCountOutputTypeCountObservacionesArgs
   auditLogs?: boolean | UsuarioCountOutputTypeCountAuditLogsArgs
 }
 
@@ -1675,6 +1968,13 @@ export type UsuarioCountOutputTypeCountMensajesBitacoraArgs<ExtArgs extends runt
 /**
  * UsuarioCountOutputType without action
  */
+export type UsuarioCountOutputTypeCountObservacionesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ObservacionWhereInput
+}
+
+/**
+ * UsuarioCountOutputType without action
+ */
 export type UsuarioCountOutputTypeCountAuditLogsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.AuditLogWhereInput
 }
@@ -1684,6 +1984,8 @@ export type UsuarioSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   id?: boolean
   email?: boolean
   passwordHash?: boolean
+  ci?: boolean
+  nombreCompleto?: boolean
   telefono?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -1697,6 +1999,7 @@ export type UsuarioSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   perfilProfesional?: boolean | Prisma.Usuario$perfilProfesionalArgs<ExtArgs>
   pagosRealizados?: boolean | Prisma.Usuario$pagosRealizadosArgs<ExtArgs>
   mensajesBitacora?: boolean | Prisma.Usuario$mensajesBitacoraArgs<ExtArgs>
+  observaciones?: boolean | Prisma.Usuario$observacionesArgs<ExtArgs>
   auditLogs?: boolean | Prisma.Usuario$auditLogsArgs<ExtArgs>
   _count?: boolean | Prisma.UsuarioCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["usuario"]>
@@ -1705,6 +2008,8 @@ export type UsuarioSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   id?: boolean
   email?: boolean
   passwordHash?: boolean
+  ci?: boolean
+  nombreCompleto?: boolean
   telefono?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -1715,6 +2020,8 @@ export type UsuarioSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   id?: boolean
   email?: boolean
   passwordHash?: boolean
+  ci?: boolean
+  nombreCompleto?: boolean
   telefono?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -1725,13 +2032,15 @@ export type UsuarioSelectScalar = {
   id?: boolean
   email?: boolean
   passwordHash?: boolean
+  ci?: boolean
+  nombreCompleto?: boolean
   telefono?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   deletedAt?: boolean
 }
 
-export type UsuarioOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "email" | "passwordHash" | "telefono" | "createdAt" | "updatedAt" | "deletedAt", ExtArgs["result"]["usuario"]>
+export type UsuarioOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "email" | "passwordHash" | "ci" | "nombreCompleto" | "telefono" | "createdAt" | "updatedAt" | "deletedAt", ExtArgs["result"]["usuario"]>
 export type UsuarioInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   roles?: boolean | Prisma.Usuario$rolesArgs<ExtArgs>
   direcciones?: boolean | Prisma.Usuario$direccionesArgs<ExtArgs>
@@ -1742,6 +2051,7 @@ export type UsuarioInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs
   perfilProfesional?: boolean | Prisma.Usuario$perfilProfesionalArgs<ExtArgs>
   pagosRealizados?: boolean | Prisma.Usuario$pagosRealizadosArgs<ExtArgs>
   mensajesBitacora?: boolean | Prisma.Usuario$mensajesBitacoraArgs<ExtArgs>
+  observaciones?: boolean | Prisma.Usuario$observacionesArgs<ExtArgs>
   auditLogs?: boolean | Prisma.Usuario$auditLogsArgs<ExtArgs>
   _count?: boolean | Prisma.UsuarioCountOutputTypeDefaultArgs<ExtArgs>
 }
@@ -1760,12 +2070,15 @@ export type $UsuarioPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     perfilProfesional: Prisma.$PerfilProfesionalPayload<ExtArgs> | null
     pagosRealizados: Prisma.$PagoPayload<ExtArgs>[]
     mensajesBitacora: Prisma.$MensajeTramitePayload<ExtArgs>[]
+    observaciones: Prisma.$ObservacionPayload<ExtArgs>[]
     auditLogs: Prisma.$AuditLogPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
     email: string
     passwordHash: string
+    ci: string | null
+    nombreCompleto: string | null
     telefono: string | null
     createdAt: Date
     updatedAt: Date
@@ -2173,6 +2486,7 @@ export interface Prisma__UsuarioClient<T, Null = never, ExtArgs extends runtime.
   perfilProfesional<T extends Prisma.Usuario$perfilProfesionalArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Usuario$perfilProfesionalArgs<ExtArgs>>): Prisma.Prisma__PerfilProfesionalClient<runtime.Types.Result.GetResult<Prisma.$PerfilProfesionalPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   pagosRealizados<T extends Prisma.Usuario$pagosRealizadosArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Usuario$pagosRealizadosArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PagoPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   mensajesBitacora<T extends Prisma.Usuario$mensajesBitacoraArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Usuario$mensajesBitacoraArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MensajeTramitePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  observaciones<T extends Prisma.Usuario$observacionesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Usuario$observacionesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ObservacionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   auditLogs<T extends Prisma.Usuario$auditLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Usuario$auditLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AuditLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -2206,6 +2520,8 @@ export interface UsuarioFieldRefs {
   readonly id: Prisma.FieldRef<"Usuario", 'Int'>
   readonly email: Prisma.FieldRef<"Usuario", 'String'>
   readonly passwordHash: Prisma.FieldRef<"Usuario", 'String'>
+  readonly ci: Prisma.FieldRef<"Usuario", 'String'>
+  readonly nombreCompleto: Prisma.FieldRef<"Usuario", 'String'>
   readonly telefono: Prisma.FieldRef<"Usuario", 'String'>
   readonly createdAt: Prisma.FieldRef<"Usuario", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Usuario", 'DateTime'>
@@ -2806,6 +3122,30 @@ export type Usuario$mensajesBitacoraArgs<ExtArgs extends runtime.Types.Extension
   take?: number
   skip?: number
   distinct?: Prisma.MensajeTramiteScalarFieldEnum | Prisma.MensajeTramiteScalarFieldEnum[]
+}
+
+/**
+ * Usuario.observaciones
+ */
+export type Usuario$observacionesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Observacion
+   */
+  select?: Prisma.ObservacionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Observacion
+   */
+  omit?: Prisma.ObservacionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ObservacionInclude<ExtArgs> | null
+  where?: Prisma.ObservacionWhereInput
+  orderBy?: Prisma.ObservacionOrderByWithRelationInput | Prisma.ObservacionOrderByWithRelationInput[]
+  cursor?: Prisma.ObservacionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ObservacionScalarFieldEnum | Prisma.ObservacionScalarFieldEnum[]
 }
 
 /**

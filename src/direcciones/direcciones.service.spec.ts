@@ -24,12 +24,16 @@ describe("DireccionesService", () => {
     usuario: {
       findUnique: jest.fn(),
     },
+    $transaction: jest.fn(),
   };
 
   const usuario = { sub: 7, email: "usuario@example.com" };
 
   beforeEach(async () => {
     jest.clearAllMocks();
+    prismaMock.$transaction.mockImplementation(
+      (callback: (tx: typeof prismaMock) => unknown) => callback(prismaMock),
+    );
     prismaMock.ubicacion.findFirst.mockResolvedValue({ id: 3 });
     prismaMock.usuario.findUnique.mockResolvedValue({
       roles: [{ codigo: "CIUDADANO" }],
@@ -52,7 +56,7 @@ describe("DireccionesService", () => {
   it("filters addresses by user and includes the location hierarchy", async () => {
     prismaMock.direccion.findMany.mockResolvedValue([]);
 
-    await service.findAll(usuario, 7);
+    await service.findAll(usuario, 99);
 
     expect(prismaMock.direccion.findMany).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -66,6 +70,19 @@ describe("DireccionesService", () => {
           }),
         }),
       }),
+    );
+  });
+
+  it("allows an administrator to filter addresses by another user", async () => {
+    prismaMock.direccion.findMany.mockResolvedValue([]);
+
+    await service.findAll(
+      { ...usuario, roles: ["ADMIN"] },
+      99,
+    );
+
+    expect(prismaMock.direccion.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { usuarioId: 99 } }),
     );
   });
 

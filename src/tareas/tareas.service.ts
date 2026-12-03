@@ -1,64 +1,76 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { Tarea } from './interfaces/tarea.interface';
-import { CrearTareaDto } from './dto/crear-tarea.dto';
+import { Prisma } from '../generated/prisma/client.js';
+import { PrismaService } from '../prisma/prisma.service.js';
 import { ActualizarTareaDto } from './dto/actualizar-tarea.dto';
+import { CrearTareaDto } from './dto/crear-tarea.dto';
+import { Tarea } from './interfaces/tarea.interface';
+
+const tareaSelect = {
+  id: true,
+  titulo: true,
+  descripcion: true,
+  completada: true,
+} satisfies Prisma.TareaSelect;
 
 @Injectable()
 export class TareasService {
-  private tareas: Tarea[] = [
-    {
-      id: 1,
-      titulo: 'Terminar Laboratorio 6',
-      descripcion: 'Implementar el CRUD robusto y versionado en NestJS',
-      completada: false,
-    },
-  ];
+  constructor(private readonly prisma: PrismaService) {}
 
-  private idCounter = 2;
-
-  findAll(): Tarea[] {
-    return this.tareas;
+  findAll(): Promise<Tarea[]> {
+    return this.prisma.tarea.findMany({
+      select: tareaSelect,
+      orderBy: { id: 'asc' },
+    });
   }
 
-  findOne(id: number): Tarea {
-    const tarea = this.tareas.find((t) => t.id === id);
+  async findOne(id: number): Promise<Tarea> {
+    const tarea = await this.prisma.tarea.findUnique({
+      where: { id },
+      select: tareaSelect,
+    });
     if (!tarea) {
       throw new NotFoundException(`La tarea con ID ${id} no fue encontrada.`);
     }
     return tarea;
   }
 
-  create(dto: CrearTareaDto): Tarea {
-    const nuevaTarea: Tarea = Object.assign({}, dto, {
-      id: this.idCounter++,
-      completada: false,
-    });
-    this.tareas.push(nuevaTarea);
-    return nuevaTarea;
+  create(dto: CrearTareaDto): Promise<Tarea> {
+    return this.prisma.$transaction((tx) =>
+      tx.tarea.create({
+        data: dto,
+        select: tareaSelect,
+      }),
+    );
   }
 
-  replace(id: number, dto: CrearTareaDto): Tarea {
-    const tarea = this.findOne(id);
-    const replacement: Tarea = Object.assign({}, dto, {
-      completada: false,
-      id: tarea.id,
-    });
-    const index = this.tareas.findIndex((item) => item.id === id);
-    this.tareas[index] = replacement;
-    return replacement;
+  async replace(id: number, dto: CrearTareaDto): Promise<Tarea> {
+    await this.findOne(id);
+    return this.prisma.$transaction((tx) =>
+      tx.tarea.update({
+        where: { id },
+        data: {
+          titulo: dto.titulo,
+          descripcion: dto.descripcion,
+          completada: false,
+        },
+        select: tareaSelect,
+      }),
+    );
   }
 
-  update(id: number, dto: ActualizarTareaDto): Tarea {
-    const tarea = this.findOne(id);
-    Object.assign(tarea, dto);
-    return tarea;
+  async update(id: number, dto: ActualizarTareaDto): Promise<Tarea> {
+    await this.findOne(id);
+    return this.prisma.$transaction((tx) =>
+      tx.tarea.update({
+        where: { id },
+        data: dto,
+        select: tareaSelect,
+      }),
+    );
   }
 
-  remove(id: number): void {
-    const index = this.tareas.findIndex((t) => t.id === id);
-    if (index === -1) {
-      throw new NotFoundException(`No se puede eliminar: la tarea con ID ${id} no existe.`);
-    }
-    this.tareas.splice(index, 1);
+  async remove(id: number): Promise<void> {
+    await this.findOne(id);
+    await this.prisma.$transaction((tx) => tx.tarea.delete({ where: { id } }));
   }
 }

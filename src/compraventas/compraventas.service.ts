@@ -100,10 +100,10 @@ export class CompraventasService {
 
   async listar(
     usuarioId: number,
-    esAdmin: boolean,
+    puedeLeerTodos: boolean,
   ): Promise<TramiteCompraventaConRequisitos[]> {
     return this.prisma.tramiteCompraventa.findMany({
-      where: esAdmin ? undefined : { usuarioId },
+      where: puedeLeerTodos ? undefined : { usuarioId },
       include: tramiteInclude,
       orderBy: { fechaIngreso: "desc" },
     });
@@ -112,10 +112,10 @@ export class CompraventasService {
   async obtener(
     id: number,
     usuarioId: number,
-    esAdmin: boolean,
+    puedeLeerTodos: boolean,
   ): Promise<TramiteCompraventaConRequisitos> {
     const tramite = await this.prisma.tramiteCompraventa.findFirst({
-      where: esAdmin ? { id } : { id, usuarioId },
+      where: puedeLeerTodos ? { id } : { id, usuarioId },
       include: tramiteInclude,
     });
     if (!tramite) {

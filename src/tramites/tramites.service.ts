@@ -226,36 +226,38 @@ export class TramitesService {
     usuarioId: number,
   ): Promise<TramiteConRelaciones> {
     try {
-      return await this.prisma.tramite.create({
-        data: {
-          tramitadorId: usuarioId,
-          codigo: dto.codigo,
-          codigoOficial: dto.codigoOficial ?? null,
-          titulo: dto.titulo,
-          institucionId: dto.institucionId,
-          finalidad: dto.finalidad,
-          plazoEntregaDias: dto.plazoEntregaDias,
-          modalidad: dto.modalidad,
-          notaRequisitos: dto.notaRequisitos ?? null,
-          documentosEntregables: {
-            create: (dto.documentosEntregables ?? []).map((nombre) => ({
-              nombre,
-            })),
+      return await this.prisma.$transaction((tx) =>
+        tx.tramite.create({
+          data: {
+            tramitadorId: usuarioId,
+            codigo: dto.codigo,
+            codigoOficial: dto.codigoOficial ?? null,
+            titulo: dto.titulo,
+            institucionId: dto.institucionId,
+            finalidad: dto.finalidad,
+            plazoEntregaDias: dto.plazoEntregaDias,
+            modalidad: dto.modalidad,
+            notaRequisitos: dto.notaRequisitos ?? null,
+            documentosEntregables: {
+              create: (dto.documentosEntregables ?? []).map((nombre) => ({
+                nombre,
+              })),
+            },
+            baseLegal: dto.baseLegal ?? null,
+            fechaActualizacionOficial: dto.fechaActualizacionOficial
+              ? new Date(dto.fechaActualizacionOficial)
+              : null,
+            requisitos: { create: dto.requisitos ?? [] },
+            pasos: { create: dto.pasos ?? [] },
+            oficinas: {
+              connect: (dto.oficinaIds ?? []).map((oficinaId) => ({
+                id: oficinaId,
+              })),
+            },
           },
-          baseLegal: dto.baseLegal ?? null,
-          fechaActualizacionOficial: dto.fechaActualizacionOficial
-            ? new Date(dto.fechaActualizacionOficial)
-            : null,
-          requisitos: { create: dto.requisitos ?? [] },
-          pasos: { create: dto.pasos ?? [] },
-          oficinas: {
-            connect: (dto.oficinaIds ?? []).map((oficinaId) => ({
-              id: oficinaId,
-            })),
-          },
-        },
-        include: tramiteInclude,
-      });
+          include: tramiteInclude,
+        }),
+      );
     } catch (error) {
       this.handlePrismaError(error);
     }
@@ -299,11 +301,13 @@ export class TramitesService {
         };
       }
 
-      return await this.prisma.tramite.update({
-        where: { id },
-        data,
-        include: tramiteInclude,
-      });
+      return await this.prisma.$transaction((tx) =>
+        tx.tramite.update({
+          where: { id },
+          data,
+          include: tramiteInclude,
+        }),
+      );
     } catch (error) {
       this.handlePrismaError(error);
     }
@@ -355,11 +359,13 @@ export class TramitesService {
     }
 
     try {
-      return await this.prisma.tramite.update({
-        where: { id },
-        data,
-        include: tramiteInclude,
-      });
+      return await this.prisma.$transaction((tx) =>
+        tx.tramite.update({
+          where: { id },
+          data,
+          include: tramiteInclude,
+        }),
+      );
     } catch (error) {
       this.handlePrismaError(error);
     }
@@ -370,16 +376,18 @@ export class TramitesService {
     dto: CreateRequisitoTramiteDto,
   ): Promise<Prisma.RequisitoTramiteGetPayload<object>> {
     try {
-      return await this.prisma.requisitoTramite.create({
-        data: {
-          nombre: dto.nombre,
-          detalle: dto.detalle,
-          obligatorio: dto.obligatorio,
-          orden: dto.orden,
-          notaCondicional: dto.notaCondicional,
-          tramite: { connect: { id: tramiteId } },
-        },
-      });
+      return await this.prisma.$transaction((tx) =>
+        tx.requisitoTramite.create({
+          data: {
+            nombre: dto.nombre,
+            detalle: dto.detalle,
+            obligatorio: dto.obligatorio,
+            orden: dto.orden,
+            notaCondicional: dto.notaCondicional,
+            tramite: { connect: { id: tramiteId } },
+          },
+        }),
+      );
     } catch (error) {
       this.handlePrismaError(error);
     }
@@ -387,14 +395,16 @@ export class TramitesService {
 
   async remove(id: number): Promise<void> {
     try {
-      const result = await this.prisma.tramite.deleteMany({
-        where: { id },
+      await this.prisma.$transaction(async (tx) => {
+        const result = await tx.tramite.deleteMany({
+          where: { id },
+        });
+        if (result.count === 0) {
+          throw new NotFoundException(
+            `El trámite con ID ${id} no fue encontrado.`,
+          );
+        }
       });
-      if (result.count === 0) {
-        throw new NotFoundException(
-          `El trámite con ID ${id} no fue encontrado.`,
-        );
-      }
     } catch (error) {
       this.handlePrismaError(error);
     }

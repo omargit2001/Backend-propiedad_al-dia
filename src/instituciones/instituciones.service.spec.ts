@@ -10,11 +10,15 @@ describe("InstitucionesService", () => {
       create: jest.fn(),
       delete: jest.fn(),
     },
+    $transaction: jest.fn(),
   };
   let service: InstitucionesService;
 
   beforeEach(() => {
     jest.clearAllMocks();
+    prisma.$transaction.mockImplementation(
+      (callback: (tx: typeof prisma) => unknown) => callback(prisma),
+    );
     service = new InstitucionesService(prisma as unknown as PrismaService);
   });
 

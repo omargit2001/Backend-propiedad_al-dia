@@ -221,16 +221,18 @@ export class DireccionesService {
     try {
       await this.assertMunicipio(dto.municipioId);
       const esAdmin = await this.esAdmin(usuario);
-      return await this.prisma.direccion.create({
-        data: {
-          usuarioId: esAdmin ? (dto.usuarioId ?? null) : usuario.sub,
-          municipioId: dto.municipioId,
-          zonaOComunidad: dto.zonaOComunidad,
-          calleOAvenida: dto.calleOAvenida,
-          numeroPuerta: dto.numeroPuerta ?? null,
-        },
-        include: direccionInclude,
-      });
+      return await this.prisma.$transaction((tx) =>
+        tx.direccion.create({
+          data: {
+            usuarioId: esAdmin ? (dto.usuarioId ?? null) : usuario.sub,
+            municipioId: dto.municipioId,
+            zonaOComunidad: dto.zonaOComunidad,
+            calleOAvenida: dto.calleOAvenida,
+            numeroPuerta: dto.numeroPuerta ?? null,
+          },
+          include: direccionInclude,
+        }),
+      );
     } catch (error) {
       this.handlePrismaError(error);
     }
@@ -245,17 +247,19 @@ export class DireccionesService {
       await this.assertAcceso(id, usuario);
       await this.assertMunicipio(dto.municipioId);
       const esAdmin = await this.esAdmin(usuario);
-      return await this.prisma.direccion.update({
-        where: { id },
-        data: {
-          usuarioId: esAdmin ? (dto.usuarioId ?? null) : usuario.sub,
-          municipioId: dto.municipioId,
-          zonaOComunidad: dto.zonaOComunidad,
-          calleOAvenida: dto.calleOAvenida,
-          numeroPuerta: dto.numeroPuerta ?? null,
-        },
-        include: direccionInclude,
-      });
+      return await this.prisma.$transaction((tx) =>
+        tx.direccion.update({
+          where: { id },
+          data: {
+            usuarioId: esAdmin ? (dto.usuarioId ?? null) : usuario.sub,
+            municipioId: dto.municipioId,
+            zonaOComunidad: dto.zonaOComunidad,
+            calleOAvenida: dto.calleOAvenida,
+            numeroPuerta: dto.numeroPuerta ?? null,
+          },
+          include: direccionInclude,
+        }),
+      );
     } catch (error) {
       this.handlePrismaError(error);
     }
@@ -280,11 +284,13 @@ export class DireccionesService {
     if (dto.calleOAvenida !== undefined) data.calleOAvenida = dto.calleOAvenida;
     if (dto.numeroPuerta !== undefined) data.numeroPuerta = dto.numeroPuerta;
     try {
-      return await this.prisma.direccion.update({
-        where: { id },
-        data,
-        include: direccionInclude,
-      });
+      return await this.prisma.$transaction((tx) =>
+        tx.direccion.update({
+          where: { id },
+          data,
+          include: direccionInclude,
+        }),
+      );
     } catch (error) {
       this.handlePrismaError(error);
     }
@@ -293,7 +299,9 @@ export class DireccionesService {
   async remove(id: number, usuario: UsuarioAutenticado): Promise<void> {
     try {
       await this.assertAcceso(id, usuario);
-      await this.prisma.direccion.delete({ where: { id } });
+      await this.prisma.$transaction((tx) =>
+        tx.direccion.delete({ where: { id } }),
+      );
     } catch (error) {
       this.handlePrismaError(error);
     }

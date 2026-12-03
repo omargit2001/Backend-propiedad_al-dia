@@ -58,6 +58,7 @@ export class PermissionsGuard implements CanActivate {
       ),
     );
     user.roles = roles;
+    user.permissions = [...permissions];
 
     if (
       !requiredPermissions.every((permission) => permissions.has(permission))

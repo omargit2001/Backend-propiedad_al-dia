@@ -347,6 +347,7 @@ export type TramiteWhereInput = {
   pasos?: Prisma.PasoProcedimientoListRelationFilter
   documentosEntregables?: Prisma.DocumentoEntregableListRelationFilter
   oficinas?: Prisma.OficinaListRelationFilter
+  observaciones?: Prisma.ObservacionListRelationFilter
 }
 
 export type TramiteOrderByWithRelationInput = {
@@ -375,6 +376,7 @@ export type TramiteOrderByWithRelationInput = {
   pasos?: Prisma.PasoProcedimientoOrderByRelationAggregateInput
   documentosEntregables?: Prisma.DocumentoEntregableOrderByRelationAggregateInput
   oficinas?: Prisma.OficinaOrderByRelationAggregateInput
+  observaciones?: Prisma.ObservacionOrderByRelationAggregateInput
 }
 
 export type TramiteWhereUniqueInput = Prisma.AtLeast<{
@@ -406,6 +408,7 @@ export type TramiteWhereUniqueInput = Prisma.AtLeast<{
   pasos?: Prisma.PasoProcedimientoListRelationFilter
   documentosEntregables?: Prisma.DocumentoEntregableListRelationFilter
   oficinas?: Prisma.OficinaListRelationFilter
+  observaciones?: Prisma.ObservacionListRelationFilter
 }, "id" | "codigo" | "codigoOficial">
 
 export type TramiteOrderByWithAggregationInput = {
@@ -480,6 +483,7 @@ export type TramiteCreateInput = {
   pasos?: Prisma.PasoProcedimientoCreateNestedManyWithoutTramiteInput
   documentosEntregables?: Prisma.DocumentoEntregableCreateNestedManyWithoutTramiteInput
   oficinas?: Prisma.OficinaCreateNestedManyWithoutTramitesInput
+  observaciones?: Prisma.ObservacionCreateNestedManyWithoutTramiteInput
 }
 
 export type TramiteUncheckedCreateInput = {
@@ -505,6 +509,7 @@ export type TramiteUncheckedCreateInput = {
   pasos?: Prisma.PasoProcedimientoUncheckedCreateNestedManyWithoutTramiteInput
   documentosEntregables?: Prisma.DocumentoEntregableUncheckedCreateNestedManyWithoutTramiteInput
   oficinas?: Prisma.OficinaUncheckedCreateNestedManyWithoutTramitesInput
+  observaciones?: Prisma.ObservacionUncheckedCreateNestedManyWithoutTramiteInput
 }
 
 export type TramiteUpdateInput = {
@@ -529,6 +534,7 @@ export type TramiteUpdateInput = {
   pasos?: Prisma.PasoProcedimientoUpdateManyWithoutTramiteNestedInput
   documentosEntregables?: Prisma.DocumentoEntregableUpdateManyWithoutTramiteNestedInput
   oficinas?: Prisma.OficinaUpdateManyWithoutTramitesNestedInput
+  observaciones?: Prisma.ObservacionUpdateManyWithoutTramiteNestedInput
 }
 
 export type TramiteUncheckedUpdateInput = {
@@ -554,6 +560,7 @@ export type TramiteUncheckedUpdateInput = {
   pasos?: Prisma.PasoProcedimientoUncheckedUpdateManyWithoutTramiteNestedInput
   documentosEntregables?: Prisma.DocumentoEntregableUncheckedUpdateManyWithoutTramiteNestedInput
   oficinas?: Prisma.OficinaUncheckedUpdateManyWithoutTramitesNestedInput
+  observaciones?: Prisma.ObservacionUncheckedUpdateManyWithoutTramiteNestedInput
 }
 
 export type TramiteCreateManyInput = {
@@ -921,6 +928,20 @@ export type TramiteUpdateOneRequiredWithoutPasosNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.TramiteUpdateToOneWithWhereWithoutPasosInput, Prisma.TramiteUpdateWithoutPasosInput>, Prisma.TramiteUncheckedUpdateWithoutPasosInput>
 }
 
+export type TramiteCreateNestedOneWithoutObservacionesInput = {
+  create?: Prisma.XOR<Prisma.TramiteCreateWithoutObservacionesInput, Prisma.TramiteUncheckedCreateWithoutObservacionesInput>
+  connectOrCreate?: Prisma.TramiteCreateOrConnectWithoutObservacionesInput
+  connect?: Prisma.TramiteWhereUniqueInput
+}
+
+export type TramiteUpdateOneRequiredWithoutObservacionesNestedInput = {
+  create?: Prisma.XOR<Prisma.TramiteCreateWithoutObservacionesInput, Prisma.TramiteUncheckedCreateWithoutObservacionesInput>
+  connectOrCreate?: Prisma.TramiteCreateOrConnectWithoutObservacionesInput
+  upsert?: Prisma.TramiteUpsertWithoutObservacionesInput
+  connect?: Prisma.TramiteWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.TramiteUpdateToOneWithWhereWithoutObservacionesInput, Prisma.TramiteUpdateWithoutObservacionesInput>, Prisma.TramiteUncheckedUpdateWithoutObservacionesInput>
+}
+
 export type TramiteCreateWithoutInstitucionInput = {
   codigo: number
   codigoOficial?: string | null
@@ -942,6 +963,7 @@ export type TramiteCreateWithoutInstitucionInput = {
   pasos?: Prisma.PasoProcedimientoCreateNestedManyWithoutTramiteInput
   documentosEntregables?: Prisma.DocumentoEntregableCreateNestedManyWithoutTramiteInput
   oficinas?: Prisma.OficinaCreateNestedManyWithoutTramitesInput
+  observaciones?: Prisma.ObservacionCreateNestedManyWithoutTramiteInput
 }
 
 export type TramiteUncheckedCreateWithoutInstitucionInput = {
@@ -966,6 +988,7 @@ export type TramiteUncheckedCreateWithoutInstitucionInput = {
   pasos?: Prisma.PasoProcedimientoUncheckedCreateNestedManyWithoutTramiteInput
   documentosEntregables?: Prisma.DocumentoEntregableUncheckedCreateNestedManyWithoutTramiteInput
   oficinas?: Prisma.OficinaUncheckedCreateNestedManyWithoutTramitesInput
+  observaciones?: Prisma.ObservacionUncheckedCreateNestedManyWithoutTramiteInput
 }
 
 export type TramiteCreateOrConnectWithoutInstitucionInput = {
@@ -1039,6 +1062,7 @@ export type TramiteCreateWithoutOficinasInput = {
   requisitos?: Prisma.RequisitoTramiteCreateNestedManyWithoutTramiteInput
   pasos?: Prisma.PasoProcedimientoCreateNestedManyWithoutTramiteInput
   documentosEntregables?: Prisma.DocumentoEntregableCreateNestedManyWithoutTramiteInput
+  observaciones?: Prisma.ObservacionCreateNestedManyWithoutTramiteInput
 }
 
 export type TramiteUncheckedCreateWithoutOficinasInput = {
@@ -1063,6 +1087,7 @@ export type TramiteUncheckedCreateWithoutOficinasInput = {
   requisitos?: Prisma.RequisitoTramiteUncheckedCreateNestedManyWithoutTramiteInput
   pasos?: Prisma.PasoProcedimientoUncheckedCreateNestedManyWithoutTramiteInput
   documentosEntregables?: Prisma.DocumentoEntregableUncheckedCreateNestedManyWithoutTramiteInput
+  observaciones?: Prisma.ObservacionUncheckedCreateNestedManyWithoutTramiteInput
 }
 
 export type TramiteCreateOrConnectWithoutOficinasInput = {
@@ -1107,6 +1132,7 @@ export type TramiteCreateWithoutClienteInput = {
   pasos?: Prisma.PasoProcedimientoCreateNestedManyWithoutTramiteInput
   documentosEntregables?: Prisma.DocumentoEntregableCreateNestedManyWithoutTramiteInput
   oficinas?: Prisma.OficinaCreateNestedManyWithoutTramitesInput
+  observaciones?: Prisma.ObservacionCreateNestedManyWithoutTramiteInput
 }
 
 export type TramiteUncheckedCreateWithoutClienteInput = {
@@ -1131,6 +1157,7 @@ export type TramiteUncheckedCreateWithoutClienteInput = {
   pasos?: Prisma.PasoProcedimientoUncheckedCreateNestedManyWithoutTramiteInput
   documentosEntregables?: Prisma.DocumentoEntregableUncheckedCreateNestedManyWithoutTramiteInput
   oficinas?: Prisma.OficinaUncheckedCreateNestedManyWithoutTramitesInput
+  observaciones?: Prisma.ObservacionUncheckedCreateNestedManyWithoutTramiteInput
 }
 
 export type TramiteCreateOrConnectWithoutClienteInput = {
@@ -1164,6 +1191,7 @@ export type TramiteCreateWithoutTramitadorInput = {
   pasos?: Prisma.PasoProcedimientoCreateNestedManyWithoutTramiteInput
   documentosEntregables?: Prisma.DocumentoEntregableCreateNestedManyWithoutTramiteInput
   oficinas?: Prisma.OficinaCreateNestedManyWithoutTramitesInput
+  observaciones?: Prisma.ObservacionCreateNestedManyWithoutTramiteInput
 }
 
 export type TramiteUncheckedCreateWithoutTramitadorInput = {
@@ -1188,6 +1216,7 @@ export type TramiteUncheckedCreateWithoutTramitadorInput = {
   pasos?: Prisma.PasoProcedimientoUncheckedCreateNestedManyWithoutTramiteInput
   documentosEntregables?: Prisma.DocumentoEntregableUncheckedCreateNestedManyWithoutTramiteInput
   oficinas?: Prisma.OficinaUncheckedCreateNestedManyWithoutTramitesInput
+  observaciones?: Prisma.ObservacionUncheckedCreateNestedManyWithoutTramiteInput
 }
 
 export type TramiteCreateOrConnectWithoutTramitadorInput = {
@@ -1253,6 +1282,7 @@ export type TramiteCreateWithoutDocumentosEntregablesInput = {
   requisitos?: Prisma.RequisitoTramiteCreateNestedManyWithoutTramiteInput
   pasos?: Prisma.PasoProcedimientoCreateNestedManyWithoutTramiteInput
   oficinas?: Prisma.OficinaCreateNestedManyWithoutTramitesInput
+  observaciones?: Prisma.ObservacionCreateNestedManyWithoutTramiteInput
 }
 
 export type TramiteUncheckedCreateWithoutDocumentosEntregablesInput = {
@@ -1277,6 +1307,7 @@ export type TramiteUncheckedCreateWithoutDocumentosEntregablesInput = {
   requisitos?: Prisma.RequisitoTramiteUncheckedCreateNestedManyWithoutTramiteInput
   pasos?: Prisma.PasoProcedimientoUncheckedCreateNestedManyWithoutTramiteInput
   oficinas?: Prisma.OficinaUncheckedCreateNestedManyWithoutTramitesInput
+  observaciones?: Prisma.ObservacionUncheckedCreateNestedManyWithoutTramiteInput
 }
 
 export type TramiteCreateOrConnectWithoutDocumentosEntregablesInput = {
@@ -1316,6 +1347,7 @@ export type TramiteUpdateWithoutDocumentosEntregablesInput = {
   requisitos?: Prisma.RequisitoTramiteUpdateManyWithoutTramiteNestedInput
   pasos?: Prisma.PasoProcedimientoUpdateManyWithoutTramiteNestedInput
   oficinas?: Prisma.OficinaUpdateManyWithoutTramitesNestedInput
+  observaciones?: Prisma.ObservacionUpdateManyWithoutTramiteNestedInput
 }
 
 export type TramiteUncheckedUpdateWithoutDocumentosEntregablesInput = {
@@ -1340,6 +1372,7 @@ export type TramiteUncheckedUpdateWithoutDocumentosEntregablesInput = {
   requisitos?: Prisma.RequisitoTramiteUncheckedUpdateManyWithoutTramiteNestedInput
   pasos?: Prisma.PasoProcedimientoUncheckedUpdateManyWithoutTramiteNestedInput
   oficinas?: Prisma.OficinaUncheckedUpdateManyWithoutTramitesNestedInput
+  observaciones?: Prisma.ObservacionUncheckedUpdateManyWithoutTramiteNestedInput
 }
 
 export type TramiteCreateWithoutRequisitosInput = {
@@ -1363,6 +1396,7 @@ export type TramiteCreateWithoutRequisitosInput = {
   pasos?: Prisma.PasoProcedimientoCreateNestedManyWithoutTramiteInput
   documentosEntregables?: Prisma.DocumentoEntregableCreateNestedManyWithoutTramiteInput
   oficinas?: Prisma.OficinaCreateNestedManyWithoutTramitesInput
+  observaciones?: Prisma.ObservacionCreateNestedManyWithoutTramiteInput
 }
 
 export type TramiteUncheckedCreateWithoutRequisitosInput = {
@@ -1387,6 +1421,7 @@ export type TramiteUncheckedCreateWithoutRequisitosInput = {
   pasos?: Prisma.PasoProcedimientoUncheckedCreateNestedManyWithoutTramiteInput
   documentosEntregables?: Prisma.DocumentoEntregableUncheckedCreateNestedManyWithoutTramiteInput
   oficinas?: Prisma.OficinaUncheckedCreateNestedManyWithoutTramitesInput
+  observaciones?: Prisma.ObservacionUncheckedCreateNestedManyWithoutTramiteInput
 }
 
 export type TramiteCreateOrConnectWithoutRequisitosInput = {
@@ -1426,6 +1461,7 @@ export type TramiteUpdateWithoutRequisitosInput = {
   pasos?: Prisma.PasoProcedimientoUpdateManyWithoutTramiteNestedInput
   documentosEntregables?: Prisma.DocumentoEntregableUpdateManyWithoutTramiteNestedInput
   oficinas?: Prisma.OficinaUpdateManyWithoutTramitesNestedInput
+  observaciones?: Prisma.ObservacionUpdateManyWithoutTramiteNestedInput
 }
 
 export type TramiteUncheckedUpdateWithoutRequisitosInput = {
@@ -1450,6 +1486,7 @@ export type TramiteUncheckedUpdateWithoutRequisitosInput = {
   pasos?: Prisma.PasoProcedimientoUncheckedUpdateManyWithoutTramiteNestedInput
   documentosEntregables?: Prisma.DocumentoEntregableUncheckedUpdateManyWithoutTramiteNestedInput
   oficinas?: Prisma.OficinaUncheckedUpdateManyWithoutTramitesNestedInput
+  observaciones?: Prisma.ObservacionUncheckedUpdateManyWithoutTramiteNestedInput
 }
 
 export type TramiteCreateWithoutPasosInput = {
@@ -1473,6 +1510,7 @@ export type TramiteCreateWithoutPasosInput = {
   requisitos?: Prisma.RequisitoTramiteCreateNestedManyWithoutTramiteInput
   documentosEntregables?: Prisma.DocumentoEntregableCreateNestedManyWithoutTramiteInput
   oficinas?: Prisma.OficinaCreateNestedManyWithoutTramitesInput
+  observaciones?: Prisma.ObservacionCreateNestedManyWithoutTramiteInput
 }
 
 export type TramiteUncheckedCreateWithoutPasosInput = {
@@ -1497,6 +1535,7 @@ export type TramiteUncheckedCreateWithoutPasosInput = {
   requisitos?: Prisma.RequisitoTramiteUncheckedCreateNestedManyWithoutTramiteInput
   documentosEntregables?: Prisma.DocumentoEntregableUncheckedCreateNestedManyWithoutTramiteInput
   oficinas?: Prisma.OficinaUncheckedCreateNestedManyWithoutTramitesInput
+  observaciones?: Prisma.ObservacionUncheckedCreateNestedManyWithoutTramiteInput
 }
 
 export type TramiteCreateOrConnectWithoutPasosInput = {
@@ -1536,6 +1575,7 @@ export type TramiteUpdateWithoutPasosInput = {
   requisitos?: Prisma.RequisitoTramiteUpdateManyWithoutTramiteNestedInput
   documentosEntregables?: Prisma.DocumentoEntregableUpdateManyWithoutTramiteNestedInput
   oficinas?: Prisma.OficinaUpdateManyWithoutTramitesNestedInput
+  observaciones?: Prisma.ObservacionUpdateManyWithoutTramiteNestedInput
 }
 
 export type TramiteUncheckedUpdateWithoutPasosInput = {
@@ -1558,6 +1598,121 @@ export type TramiteUncheckedUpdateWithoutPasosInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   requisitos?: Prisma.RequisitoTramiteUncheckedUpdateManyWithoutTramiteNestedInput
+  documentosEntregables?: Prisma.DocumentoEntregableUncheckedUpdateManyWithoutTramiteNestedInput
+  oficinas?: Prisma.OficinaUncheckedUpdateManyWithoutTramitesNestedInput
+  observaciones?: Prisma.ObservacionUncheckedUpdateManyWithoutTramiteNestedInput
+}
+
+export type TramiteCreateWithoutObservacionesInput = {
+  codigo: number
+  codigoOficial?: string | null
+  titulo: string
+  finalidad: string
+  plazoEntregaDias: number
+  modalidad: $Enums.ModalidadTramite
+  notaRequisitos?: string | null
+  baseLegal?: string | null
+  videoLsbUrl?: string | null
+  audioQuechuaUrl?: string | null
+  fechaActualizacionOficial?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  institucion: Prisma.InstitucionCreateNestedOneWithoutTramitesInput
+  cliente?: Prisma.UsuarioCreateNestedOneWithoutTramitesComoClienteInput
+  tramitador: Prisma.UsuarioCreateNestedOneWithoutTramitesComoTramitadorInput
+  requisitos?: Prisma.RequisitoTramiteCreateNestedManyWithoutTramiteInput
+  pasos?: Prisma.PasoProcedimientoCreateNestedManyWithoutTramiteInput
+  documentosEntregables?: Prisma.DocumentoEntregableCreateNestedManyWithoutTramiteInput
+  oficinas?: Prisma.OficinaCreateNestedManyWithoutTramitesInput
+}
+
+export type TramiteUncheckedCreateWithoutObservacionesInput = {
+  id?: number
+  codigo: number
+  codigoOficial?: string | null
+  titulo: string
+  finalidad: string
+  plazoEntregaDias: number
+  modalidad: $Enums.ModalidadTramite
+  notaRequisitos?: string | null
+  baseLegal?: string | null
+  videoLsbUrl?: string | null
+  audioQuechuaUrl?: string | null
+  fechaActualizacionOficial?: Date | string | null
+  institucionId: number
+  clienteId?: number | null
+  tramitadorId: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  requisitos?: Prisma.RequisitoTramiteUncheckedCreateNestedManyWithoutTramiteInput
+  pasos?: Prisma.PasoProcedimientoUncheckedCreateNestedManyWithoutTramiteInput
+  documentosEntregables?: Prisma.DocumentoEntregableUncheckedCreateNestedManyWithoutTramiteInput
+  oficinas?: Prisma.OficinaUncheckedCreateNestedManyWithoutTramitesInput
+}
+
+export type TramiteCreateOrConnectWithoutObservacionesInput = {
+  where: Prisma.TramiteWhereUniqueInput
+  create: Prisma.XOR<Prisma.TramiteCreateWithoutObservacionesInput, Prisma.TramiteUncheckedCreateWithoutObservacionesInput>
+}
+
+export type TramiteUpsertWithoutObservacionesInput = {
+  update: Prisma.XOR<Prisma.TramiteUpdateWithoutObservacionesInput, Prisma.TramiteUncheckedUpdateWithoutObservacionesInput>
+  create: Prisma.XOR<Prisma.TramiteCreateWithoutObservacionesInput, Prisma.TramiteUncheckedCreateWithoutObservacionesInput>
+  where?: Prisma.TramiteWhereInput
+}
+
+export type TramiteUpdateToOneWithWhereWithoutObservacionesInput = {
+  where?: Prisma.TramiteWhereInput
+  data: Prisma.XOR<Prisma.TramiteUpdateWithoutObservacionesInput, Prisma.TramiteUncheckedUpdateWithoutObservacionesInput>
+}
+
+export type TramiteUpdateWithoutObservacionesInput = {
+  codigo?: Prisma.IntFieldUpdateOperationsInput | number
+  codigoOficial?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  titulo?: Prisma.StringFieldUpdateOperationsInput | string
+  finalidad?: Prisma.StringFieldUpdateOperationsInput | string
+  plazoEntregaDias?: Prisma.IntFieldUpdateOperationsInput | number
+  modalidad?: Prisma.EnumModalidadTramiteFieldUpdateOperationsInput | $Enums.ModalidadTramite
+  notaRequisitos?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  baseLegal?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  videoLsbUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  audioQuechuaUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fechaActualizacionOficial?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  institucion?: Prisma.InstitucionUpdateOneRequiredWithoutTramitesNestedInput
+  cliente?: Prisma.UsuarioUpdateOneWithoutTramitesComoClienteNestedInput
+  tramitador?: Prisma.UsuarioUpdateOneRequiredWithoutTramitesComoTramitadorNestedInput
+  requisitos?: Prisma.RequisitoTramiteUpdateManyWithoutTramiteNestedInput
+  pasos?: Prisma.PasoProcedimientoUpdateManyWithoutTramiteNestedInput
+  documentosEntregables?: Prisma.DocumentoEntregableUpdateManyWithoutTramiteNestedInput
+  oficinas?: Prisma.OficinaUpdateManyWithoutTramitesNestedInput
+}
+
+export type TramiteUncheckedUpdateWithoutObservacionesInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  codigo?: Prisma.IntFieldUpdateOperationsInput | number
+  codigoOficial?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  titulo?: Prisma.StringFieldUpdateOperationsInput | string
+  finalidad?: Prisma.StringFieldUpdateOperationsInput | string
+  plazoEntregaDias?: Prisma.IntFieldUpdateOperationsInput | number
+  modalidad?: Prisma.EnumModalidadTramiteFieldUpdateOperationsInput | $Enums.ModalidadTramite
+  notaRequisitos?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  baseLegal?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  videoLsbUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  audioQuechuaUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fechaActualizacionOficial?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  institucionId?: Prisma.IntFieldUpdateOperationsInput | number
+  clienteId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  tramitadorId?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  requisitos?: Prisma.RequisitoTramiteUncheckedUpdateManyWithoutTramiteNestedInput
+  pasos?: Prisma.PasoProcedimientoUncheckedUpdateManyWithoutTramiteNestedInput
   documentosEntregables?: Prisma.DocumentoEntregableUncheckedUpdateManyWithoutTramiteNestedInput
   oficinas?: Prisma.OficinaUncheckedUpdateManyWithoutTramitesNestedInput
 }
@@ -1603,6 +1758,7 @@ export type TramiteUpdateWithoutInstitucionInput = {
   pasos?: Prisma.PasoProcedimientoUpdateManyWithoutTramiteNestedInput
   documentosEntregables?: Prisma.DocumentoEntregableUpdateManyWithoutTramiteNestedInput
   oficinas?: Prisma.OficinaUpdateManyWithoutTramitesNestedInput
+  observaciones?: Prisma.ObservacionUpdateManyWithoutTramiteNestedInput
 }
 
 export type TramiteUncheckedUpdateWithoutInstitucionInput = {
@@ -1627,6 +1783,7 @@ export type TramiteUncheckedUpdateWithoutInstitucionInput = {
   pasos?: Prisma.PasoProcedimientoUncheckedUpdateManyWithoutTramiteNestedInput
   documentosEntregables?: Prisma.DocumentoEntregableUncheckedUpdateManyWithoutTramiteNestedInput
   oficinas?: Prisma.OficinaUncheckedUpdateManyWithoutTramitesNestedInput
+  observaciones?: Prisma.ObservacionUncheckedUpdateManyWithoutTramiteNestedInput
 }
 
 export type TramiteUncheckedUpdateManyWithoutInstitucionInput = {
@@ -1670,6 +1827,7 @@ export type TramiteUpdateWithoutOficinasInput = {
   requisitos?: Prisma.RequisitoTramiteUpdateManyWithoutTramiteNestedInput
   pasos?: Prisma.PasoProcedimientoUpdateManyWithoutTramiteNestedInput
   documentosEntregables?: Prisma.DocumentoEntregableUpdateManyWithoutTramiteNestedInput
+  observaciones?: Prisma.ObservacionUpdateManyWithoutTramiteNestedInput
 }
 
 export type TramiteUncheckedUpdateWithoutOficinasInput = {
@@ -1694,6 +1852,7 @@ export type TramiteUncheckedUpdateWithoutOficinasInput = {
   requisitos?: Prisma.RequisitoTramiteUncheckedUpdateManyWithoutTramiteNestedInput
   pasos?: Prisma.PasoProcedimientoUncheckedUpdateManyWithoutTramiteNestedInput
   documentosEntregables?: Prisma.DocumentoEntregableUncheckedUpdateManyWithoutTramiteNestedInput
+  observaciones?: Prisma.ObservacionUncheckedUpdateManyWithoutTramiteNestedInput
 }
 
 export type TramiteUncheckedUpdateManyWithoutOficinasInput = {
@@ -1778,6 +1937,7 @@ export type TramiteUpdateWithoutClienteInput = {
   pasos?: Prisma.PasoProcedimientoUpdateManyWithoutTramiteNestedInput
   documentosEntregables?: Prisma.DocumentoEntregableUpdateManyWithoutTramiteNestedInput
   oficinas?: Prisma.OficinaUpdateManyWithoutTramitesNestedInput
+  observaciones?: Prisma.ObservacionUpdateManyWithoutTramiteNestedInput
 }
 
 export type TramiteUncheckedUpdateWithoutClienteInput = {
@@ -1802,6 +1962,7 @@ export type TramiteUncheckedUpdateWithoutClienteInput = {
   pasos?: Prisma.PasoProcedimientoUncheckedUpdateManyWithoutTramiteNestedInput
   documentosEntregables?: Prisma.DocumentoEntregableUncheckedUpdateManyWithoutTramiteNestedInput
   oficinas?: Prisma.OficinaUncheckedUpdateManyWithoutTramitesNestedInput
+  observaciones?: Prisma.ObservacionUncheckedUpdateManyWithoutTramiteNestedInput
 }
 
 export type TramiteUncheckedUpdateManyWithoutClienteInput = {
@@ -1845,6 +2006,7 @@ export type TramiteUpdateWithoutTramitadorInput = {
   pasos?: Prisma.PasoProcedimientoUpdateManyWithoutTramiteNestedInput
   documentosEntregables?: Prisma.DocumentoEntregableUpdateManyWithoutTramiteNestedInput
   oficinas?: Prisma.OficinaUpdateManyWithoutTramitesNestedInput
+  observaciones?: Prisma.ObservacionUpdateManyWithoutTramiteNestedInput
 }
 
 export type TramiteUncheckedUpdateWithoutTramitadorInput = {
@@ -1869,6 +2031,7 @@ export type TramiteUncheckedUpdateWithoutTramitadorInput = {
   pasos?: Prisma.PasoProcedimientoUncheckedUpdateManyWithoutTramiteNestedInput
   documentosEntregables?: Prisma.DocumentoEntregableUncheckedUpdateManyWithoutTramiteNestedInput
   oficinas?: Prisma.OficinaUncheckedUpdateManyWithoutTramitesNestedInput
+  observaciones?: Prisma.ObservacionUncheckedUpdateManyWithoutTramiteNestedInput
 }
 
 export type TramiteUncheckedUpdateManyWithoutTramitadorInput = {
@@ -1901,6 +2064,7 @@ export type TramiteCountOutputType = {
   pasos: number
   documentosEntregables: number
   oficinas: number
+  observaciones: number
 }
 
 export type TramiteCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1908,6 +2072,7 @@ export type TramiteCountOutputTypeSelect<ExtArgs extends runtime.Types.Extension
   pasos?: boolean | TramiteCountOutputTypeCountPasosArgs
   documentosEntregables?: boolean | TramiteCountOutputTypeCountDocumentosEntregablesArgs
   oficinas?: boolean | TramiteCountOutputTypeCountOficinasArgs
+  observaciones?: boolean | TramiteCountOutputTypeCountObservacionesArgs
 }
 
 /**
@@ -1948,6 +2113,13 @@ export type TramiteCountOutputTypeCountOficinasArgs<ExtArgs extends runtime.Type
   where?: Prisma.OficinaWhereInput
 }
 
+/**
+ * TramiteCountOutputType without action
+ */
+export type TramiteCountOutputTypeCountObservacionesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ObservacionWhereInput
+}
+
 
 export type TramiteSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1975,6 +2147,7 @@ export type TramiteSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   pasos?: boolean | Prisma.Tramite$pasosArgs<ExtArgs>
   documentosEntregables?: boolean | Prisma.Tramite$documentosEntregablesArgs<ExtArgs>
   oficinas?: boolean | Prisma.Tramite$oficinasArgs<ExtArgs>
+  observaciones?: boolean | Prisma.Tramite$observacionesArgs<ExtArgs>
   _count?: boolean | Prisma.TramiteCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["tramite"]>
 
@@ -2056,6 +2229,7 @@ export type TramiteInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs
   pasos?: boolean | Prisma.Tramite$pasosArgs<ExtArgs>
   documentosEntregables?: boolean | Prisma.Tramite$documentosEntregablesArgs<ExtArgs>
   oficinas?: boolean | Prisma.Tramite$oficinasArgs<ExtArgs>
+  observaciones?: boolean | Prisma.Tramite$observacionesArgs<ExtArgs>
   _count?: boolean | Prisma.TramiteCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type TramiteIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2079,6 +2253,7 @@ export type $TramitePayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     pasos: Prisma.$PasoProcedimientoPayload<ExtArgs>[]
     documentosEntregables: Prisma.$DocumentoEntregablePayload<ExtArgs>[]
     oficinas: Prisma.$OficinaPayload<ExtArgs>[]
+    observaciones: Prisma.$ObservacionPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
@@ -2500,6 +2675,7 @@ export interface Prisma__TramiteClient<T, Null = never, ExtArgs extends runtime.
   pasos<T extends Prisma.Tramite$pasosArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tramite$pasosArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PasoProcedimientoPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   documentosEntregables<T extends Prisma.Tramite$documentosEntregablesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tramite$documentosEntregablesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DocumentoEntregablePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   oficinas<T extends Prisma.Tramite$oficinasArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tramite$oficinasArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OficinaPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  observaciones<T extends Prisma.Tramite$observacionesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tramite$observacionesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ObservacionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -3060,6 +3236,30 @@ export type Tramite$oficinasArgs<ExtArgs extends runtime.Types.Extensions.Intern
   take?: number
   skip?: number
   distinct?: Prisma.OficinaScalarFieldEnum | Prisma.OficinaScalarFieldEnum[]
+}
+
+/**
+ * Tramite.observaciones
+ */
+export type Tramite$observacionesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Observacion
+   */
+  select?: Prisma.ObservacionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Observacion
+   */
+  omit?: Prisma.ObservacionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ObservacionInclude<ExtArgs> | null
+  where?: Prisma.ObservacionWhereInput
+  orderBy?: Prisma.ObservacionOrderByWithRelationInput | Prisma.ObservacionOrderByWithRelationInput[]
+  cursor?: Prisma.ObservacionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ObservacionScalarFieldEnum | Prisma.ObservacionScalarFieldEnum[]
 }
 
 /**

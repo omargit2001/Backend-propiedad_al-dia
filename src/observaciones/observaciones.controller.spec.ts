@@ -2,7 +2,9 @@ import { Test, TestingModule } from "@nestjs/testing";
 import { ObservacionesController } from "./observaciones.controller";
 import { ObservacionesService } from "./observaciones.service";
 import { JwtAuthGuard } from "../auth/jwt-auth.guard.js";
+import { RolesGuard } from "../auth/roles.guard.js";
 import { JwtService } from "@nestjs/jwt";
+import { PrismaService } from "../prisma/prisma.service.js";
 
 describe("ObservacionesController", () => {
   let controller: ObservacionesController;
@@ -12,7 +14,12 @@ describe("ObservacionesController", () => {
       controllers: [ObservacionesController],
       providers: [
         { provide: JwtAuthGuard, useValue: { canActivate: jest.fn() } },
+        { provide: RolesGuard, useValue: { canActivate: jest.fn() } },
         { provide: JwtService, useValue: { verifyAsync: jest.fn() } },
+        {
+          provide: PrismaService,
+          useValue: { usuario: { findUnique: jest.fn() } },
+        },
         {
           provide: ObservacionesService,
           useValue: {

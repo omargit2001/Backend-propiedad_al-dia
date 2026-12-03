@@ -1,58 +1,72 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { Evento } from './interfaces/evento.interface';
-import { CrearEventoDto } from './dto/crear-evento.dto';
+import { Prisma } from '../generated/prisma/client.js';
+import { PrismaService } from '../prisma/prisma.service.js';
 import { ActualizarEventoDto } from './dto/actualizar-evento.dto';
+import { CrearEventoDto } from './dto/crear-evento.dto';
+import { Evento } from './interfaces/evento.interface';
+
+const eventoSelect = {
+  id: true,
+  nombre: true,
+  fecha: true,
+  ubicacion: true,
+} satisfies Prisma.EventoSelect;
 
 @Injectable()
 export class EventosService {
-  private eventos: Evento[] = [
-    {
-      id: 1,
-      nombre: 'Defensa de Proyecto Integrador',
-      fecha: '2026-12-15',
-      ubicacion: 'Auditorio Central de Ingeniería',
-    },
-  ];
+  constructor(private readonly prisma: PrismaService) {}
 
-  private idCounter = 2;
-
-  findAll(): Evento[] {
-    return this.eventos;
+  findAll(): Promise<Evento[]> {
+    return this.prisma.evento.findMany({
+      select: eventoSelect,
+      orderBy: { id: 'asc' },
+    });
   }
 
-  findOne(id: number): Evento {
-    const evento = this.eventos.find((e) => e.id === id);
+  async findOne(id: number): Promise<Evento> {
+    const evento = await this.prisma.evento.findUnique({
+      where: { id },
+      select: eventoSelect,
+    });
     if (!evento) {
       throw new NotFoundException(`El evento con ID ${id} no fue encontrado.`);
     }
     return evento;
   }
 
-  create(dto: CrearEventoDto): Evento {
-    const nuevoEvento: Evento = Object.assign({}, dto, { id: this.idCounter++ });
-    this.eventos.push(nuevoEvento);
-    return nuevoEvento;
+  create(dto: CrearEventoDto): Promise<Evento> {
+    return this.prisma.$transaction((tx) =>
+      tx.evento.create({
+        data: dto,
+        select: eventoSelect,
+      }),
+    );
   }
 
-  replace(id: number, dto: CrearEventoDto): Evento {
-    const evento = this.findOne(id);
-    const replacement: Evento = Object.assign({}, dto, { id: evento.id });
-    const index = this.eventos.findIndex((item) => item.id === id);
-    this.eventos[index] = replacement;
-    return replacement;
+  async replace(id: number, dto: CrearEventoDto): Promise<Evento> {
+    await this.findOne(id);
+    return this.prisma.$transaction((tx) =>
+      tx.evento.update({
+        where: { id },
+        data: dto,
+        select: eventoSelect,
+      }),
+    );
   }
 
-  update(id: number, dto: ActualizarEventoDto): Evento {
-    const evento = this.findOne(id);
-    Object.assign(evento, dto);
-    return evento;
+  async update(id: number, dto: ActualizarEventoDto): Promise<Evento> {
+    await this.findOne(id);
+    return this.prisma.$transaction((tx) =>
+      tx.evento.update({
+        where: { id },
+        data: dto,
+        select: eventoSelect,
+      }),
+    );
   }
 
-  remove(id: number): void {
-    const index = this.eventos.findIndex((e) => e.id === id);
-    if (index === -1) {
-      throw new NotFoundException(`No se puede eliminar: el evento con ID ${id} no existe.`);
-    }
-    this.eventos.splice(index, 1);
+  async remove(id: number): Promise<void> {
+    await this.findOne(id);
+    await this.prisma.$transaction((tx) => tx.evento.delete({ where: { id } }));
   }
 }
